@@ -265,11 +265,23 @@ test("agent can switch to Submitted Cases and clear a case from its menu", async
   const onLog = vi.fn()
   render(<Harness onLog={onLog} />)
 
+  const switched = await agent.act({
+    steps: [{ ref: "Onboarding workspace", action: "setValue", args: ["Submitted Cases"] }],
+  })
+  expect(switched.ok, switched.error?.message).toBe(true)
+
+  const submittedLabels = agent
+    .snapshot()
+    .filter((entry) => !entry.offPage)
+    .map((entry) => entry.label)
+  expect(submittedLabels).toContain(
+    "Case actions for CDD-2026-0841 Eleanor Maeve Gallagher (Pending Enhanced CDD)"
+  )
+
   const result = await agent.act({
     steps: [
-      { ref: "Onboarding workspace", action: "setValue", args: ["Submitted Cases"] },
       {
-        ref: "Case actions for Eleanor Maeve Gallagher",
+        ref: "Case actions for CDD-2026-0841 Eleanor Maeve Gallagher (Pending Enhanced CDD)",
         action: "press",
         args: ["Mark CDD cleared"],
       },

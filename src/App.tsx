@@ -137,7 +137,7 @@ function App() {
   const activeTabIndex = SIDEBAR_TABS.indexOf(activeTab)
 
   return (
-    <ToastProvider>
+    <ToastProvider position="bottom-left">
       <AnchoredToastProvider>
         <TooltipProvider>
           <div className="isolate flex min-h-screen flex-col">

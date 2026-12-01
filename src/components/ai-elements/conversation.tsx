@@ -11,7 +11,7 @@ export type ConversationProps = ComponentProps<typeof StickToBottom>
 export function Conversation({ className, ...props }: ConversationProps) {
   return (
     <StickToBottom
-      className={cn("relative min-h-0 flex-1 overflow-y-hidden", className)}
+      className={cn("relative -mx-1 min-h-0 flex-1 overflow-y-hidden", className)}
       initial="smooth"
       resize="smooth"
       role="log"
@@ -26,11 +26,16 @@ export type ConversationContentProps = ComponentProps<
 
 export function ConversationContent({
   className,
+  scrollClassName,
   ...props
 }: ConversationContentProps) {
   return (
     <StickToBottom.Content
-      className={cn("flex flex-col gap-5 py-2 pe-1", className)}
+      scrollClassName={cn(
+        "![scrollbar-gutter:auto] overflow-y-auto overflow-x-hidden",
+        scrollClassName
+      )}
+      className={cn("flex flex-col gap-4 px-1 py-2", className)}
       {...props}
     />
   )

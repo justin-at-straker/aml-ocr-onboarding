@@ -15,8 +15,10 @@ export function Message({ className, from, ...props }: MessageProps) {
     <div
       data-role={from}
       className={cn(
-        "animate-card-in group flex w-full max-w-[96%] flex-col gap-2",
-        from === "user" ? "is-user ms-auto items-end" : "is-assistant items-start",
+        "animate-card-in group flex flex-col gap-2",
+        from === "user"
+          ? "is-user ms-auto max-w-[88%] items-end"
+          : "is-assistant w-full items-start",
         className
       )}
       {...props}
@@ -34,9 +36,9 @@ export function MessageContent({
   return (
     <div
       className={cn(
-        "flex w-fit max-w-full min-w-0 flex-col gap-2 overflow-hidden text-[13.5px] leading-relaxed",
-        "group-[.is-user]:ms-auto group-[.is-user]:rounded-2xl group-[.is-user]:rounded-br-sm group-[.is-user]:bg-primary group-[.is-user]:px-3.5 group-[.is-user]:py-2.5 group-[.is-user]:text-primary-foreground group-[.is-user]:shadow-xs",
-        "group-[.is-assistant]:w-full group-[.is-assistant]:rounded-2xl group-[.is-assistant]:rounded-bl-sm group-[.is-assistant]:border group-[.is-assistant]:bg-card group-[.is-assistant]:px-3.5 group-[.is-assistant]:py-2.5 group-[.is-assistant]:text-card-foreground group-[.is-assistant]:shadow-xs/5",
+        "flex w-fit max-w-full min-w-0 flex-col gap-2 overflow-hidden break-words text-[13.5px] leading-relaxed",
+        "group-[.is-user]:ms-auto group-[.is-user]:rounded-2xl group-[.is-user]:rounded-br-sm group-[.is-user]:bg-primary group-[.is-user]:px-3.5 group-[.is-user]:py-2.5 group-[.is-user]:text-primary-foreground",
+        "group-[.is-assistant]:w-full group-[.is-assistant]:rounded-xl group-[.is-assistant]:border group-[.is-assistant]:bg-card group-[.is-assistant]:px-3.5 group-[.is-assistant]:py-2.5 group-[.is-assistant]:text-card-foreground",
         className
       )}
       {...props}

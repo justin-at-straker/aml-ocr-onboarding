@@ -77,7 +77,7 @@ type ActResult = {
 // A last step that only switched tabs or opened a popup revealed new controls not yet in snapshot.
 function onlyNavigated(output: ActResult) {
   const last = output.steps?.at(-1)
-  if (!last || last.result !== undefined) return false
+  if (!last || last.result === false) return false
   const changes = last.changes ?? []
   return (
     changes.length > 0 &&

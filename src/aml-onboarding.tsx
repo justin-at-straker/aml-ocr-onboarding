@@ -1392,7 +1392,7 @@ function AmlOnboarding({
                     <Menu onAction={(action) => handleCaseAction(item, action)}>
                       <MenuTrigger
                         className="grid size-8 place-items-center p-0"
-                        aria-label={`Case actions for ${item.fullName}`}
+                        aria-label={`Case actions for ${item.reference} ${item.fullName} (${item.status})`}
                       >
                         <EllipsisIcon className="size-4" aria-hidden="true" />
                       </MenuTrigger>
