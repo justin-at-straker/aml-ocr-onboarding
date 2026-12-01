@@ -5,21 +5,11 @@ import {
   ScrollTextIcon,
   ShieldAlertIcon,
   SparklesIcon,
-  Trash2Icon,
 } from "lucide-react"
 import { AmlOnboarding, type AlertsBridgeState } from "./aml-onboarding"
 import { ChatPanel, type ChatPanelHandle } from "./chat-panel"
 import { ComplianceAlertsPanel } from "./compliance-alerts-panel"
-import { Badge } from "./components/ui/badge"
 import { Button } from "./components/ui/button"
-import { Card } from "./components/ui/card"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "./components/ui/empty"
 import {
   AnchoredToastProvider,
   ToastProvider,
@@ -152,59 +142,40 @@ function App() {
         <TooltipProvider>
           <div className="isolate flex min-h-screen flex-col">
             <header
-              className="sticky top-0 z-30 flex h-14 items-center border-b bg-background/95 backdrop-blur-sm"
+              className="sticky top-0 z-30 flex h-13 items-center border-b bg-background"
               data-agent-hidden
             >
-              <div className="flex w-full flex-wrap items-center justify-between gap-4 px-6">
-                <div className="flex items-center gap-3">
+              <div className="flex w-full items-center justify-between gap-4 px-6">
+                <div className="flex items-center gap-2.5">
                   <img
                     src="/brand/clearcdd-icon.svg"
                     alt="ClearCDD"
-                    className="block size-8 shrink-0"
+                    className="block size-6 shrink-0"
                   />
-                  <div>
-                    <strong className="block font-heading text-sm leading-tight font-semibold text-foreground">
-                      ClearCDD
-                    </strong>
-                    <small className="block font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">
-                      Identity &amp; Document Verification
-                    </small>
-                  </div>
+                  <span className="font-heading text-sm font-semibold tracking-tight text-foreground">
+                    ClearCDD
+                  </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="outline" className="font-mono text-[11px] text-muted-foreground">
-                    NZ · AU · UK CDD
-                  </Badge>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    aria-expanded={sidebarOpen}
-                    onClick={() => setSidebarOpen((open) => !open)}
-                  >
-                    {sidebarOpen ? (
-                      <>
-                        <PanelRightCloseIcon aria-hidden="true" />
-                        <span>Collapse sidebar</span>
-                      </>
-                    ) : (
-                      <>
-                        <PanelRightOpenIcon aria-hidden="true" />
-                        <span>Expand sidebar</span>
-                      </>
-                    )}
-                  </Button>
-                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-expanded={sidebarOpen}
+                  onClick={() => setSidebarOpen((open) => !open)}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  {sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+                </Button>
               </div>
             </header>
 
             <div
               className={cn(
-                "w-full flex-1 px-6 pt-6 pb-14 pe-18 transition-[padding-inline-end] duration-350 ease-[cubic-bezier(0.16,1,0.3,1)]",
-                sidebarOpen ? "lg:pe-[30.5rem]" : "lg:pe-18"
+                "w-full flex-1 px-6 pt-8 pb-16 pe-18 transition-[padding-inline-end] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                sidebarOpen ? "lg:pe-[30rem]" : "lg:pe-18"
               )}
             >
-              <main className="mx-auto w-full max-w-240 min-w-0">
+              <main className="mx-auto w-full max-w-208 min-w-0">
                 <AmlOnboarding
                   files={files}
                   onFilesChange={setFiles}
@@ -218,95 +189,67 @@ function App() {
               </main>
 
               <div
-                className="pointer-events-none fixed top-14 right-13 bottom-0 z-25 w-[min(26rem,calc(100vw-3.25rem))] overflow-hidden"
+                className="pointer-events-none fixed top-13 right-12 bottom-0 z-25 w-[min(25rem,calc(100vw-3rem))] overflow-hidden"
                 aria-label="Compliance sidebar panel"
               >
                 <div
                   className={cn(
-                    "absolute inset-0 will-change-transform transition-[translate,box-shadow] duration-350 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                    "absolute inset-0 will-change-transform transition-[translate] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
                     sidebarOpen
-                      ? "pointer-events-auto translate-x-0 shadow-[-12px_0_32px_-20px_rgb(0_0_0/0.12)]"
-                      : "pointer-events-none translate-x-full shadow-none"
+                      ? "pointer-events-auto translate-x-0"
+                      : "pointer-events-none translate-x-full"
                   )}
                   aria-hidden={!sidebarOpen}
                   inert={!sidebarOpen}
                 >
                   <div className="flex h-full w-full flex-col overflow-hidden border-s bg-background text-foreground">
                     <div
-                      className="flex shrink-0 items-start justify-between gap-3 border-b px-5 py-3.5"
+                      className="flex shrink-0 items-center justify-between gap-3 border-b px-5 py-3.5"
                       data-agent-hidden
                     >
-                      <div
-                        key={activeTab}
-                        className="animate-panel-in flex items-start gap-2.5"
-                      >
+                      <div key={activeTab} className="animate-panel-in min-w-0">
                         {activeTab === "agent" && (
                           <>
-                            <span
-                              className={cn(
-                                "mt-1.5 size-2 shrink-0 rounded-full transition-colors duration-200",
-                                isScanning
-                                  ? "bg-info shadow-[0_0_0_4px_color-mix(in_srgb,var(--info)_20%,transparent)]"
-                                  : "bg-success shadow-[0_0_0_4px_color-mix(in_srgb,var(--success)_18%,transparent)]"
-                              )}
-                              aria-hidden="true"
-                            />
-                            <div>
-                              <h2 className="m-0 text-sm font-semibold text-foreground">
-                                Compliance Assistant
-                              </h2>
-                              <p className="m-0 mt-0.5 text-xs leading-snug text-muted-foreground">
-                                Document extraction &amp; CDD verification support
-                              </p>
-                            </div>
+                            <h2 className="m-0 text-sm font-semibold text-foreground">
+                              Compliance Assistant
+                            </h2>
+                            <p className="m-0 mt-0.5 text-xs text-muted-foreground">
+                              {isScanning
+                                ? "Extracting document details…"
+                                : "Document extraction and CDD review"}
+                            </p>
                           </>
                         )}
 
                         {activeTab === "alerts" && (
                           <>
-                            <ShieldAlertIcon
-                              className={cn(
-                                "mt-0.5 size-4 shrink-0 transition-colors duration-200",
-                                unackedAlerts > 0
-                                  ? "text-destructive-foreground"
-                                  : "text-success-foreground"
-                              )}
-                              aria-hidden="true"
-                            />
-                            <div>
-                              <h2 className="m-0 text-sm font-semibold text-foreground">
-                                Compliance Alerts
-                              </h2>
-                              <p className="m-0 mt-0.5 text-xs leading-snug text-muted-foreground">
-                                Officer acknowledgements required before submission
-                              </p>
-                            </div>
+                            <h2 className="m-0 text-sm font-semibold text-foreground">
+                              Compliance Alerts
+                            </h2>
+                            <p className="m-0 mt-0.5 text-xs text-muted-foreground">
+                              Officer acknowledgement required before submission
+                            </p>
                           </>
                         )}
 
                         {activeTab === "audit" && (
                           <>
-                            <ScrollTextIcon
-                              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                              aria-hidden="true"
-                            />
-                            <div>
-                              <h2 className="m-0 text-sm font-semibold text-foreground">
-                                Audit Trail
-                              </h2>
-                              <p className="m-0 mt-0.5 text-xs leading-snug text-muted-foreground">
-                                Chronological record of extraction &amp; officer actions
-                              </p>
-                            </div>
+                            <h2 className="m-0 text-sm font-semibold text-foreground">
+                              Audit Trail
+                            </h2>
+                            <p className="m-0 mt-0.5 text-xs text-muted-foreground">
+                              Chronological log of extraction and officer actions
+                            </p>
                           </>
                         )}
                       </div>
 
                       <Button
-                        variant="outline"
+                        variant="ghost"
                         size="icon-sm"
                         aria-label="Collapse Compliance Sidebar"
                         onClick={() => setSidebarOpen(false)}
+                        className="text-muted-foreground hover:text-foreground"
                       >
                         <PanelRightCloseIcon aria-hidden="true" />
                       </Button>
@@ -350,65 +293,62 @@ function App() {
                       data-agent-hidden
                     >
                       <div className="mb-3 flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                        <span className="text-xs text-muted-foreground tabular-nums">
                           {log.length} event{log.length === 1 ? "" : "s"} recorded
                         </span>
                         {log.length > 0 && (
                           <Button
-                            variant="destructive-outline"
+                            variant="ghost"
                             size="xs"
                             onClick={() => setLog([])}
+                            className="text-muted-foreground hover:text-destructive-foreground"
                           >
-                            <Trash2Icon aria-hidden="true" />
-                            <span>Clear log</span>
+                            Clear log
                           </Button>
                         )}
                       </div>
 
                       {log.length === 0 ? (
-                        <Empty className="px-4 py-10">
-                          <EmptyHeader>
-                            <EmptyMedia variant="icon">
-                              <ScrollTextIcon aria-hidden="true" />
-                            </EmptyMedia>
-                            <EmptyTitle className="text-sm">No audit events yet</EmptyTitle>
-                            <EmptyDescription className="text-xs leading-relaxed">
-                              Every document upload, extracted field update, alert acknowledgement,
-                              and submission is recorded here with its timestamp.
-                            </EmptyDescription>
-                          </EmptyHeader>
-                        </Empty>
+                        <div className="py-10 text-left">
+                          <h3 className="m-0 text-sm font-medium text-foreground">
+                            No audit events yet
+                          </h3>
+                          <p className="m-0 mt-1 text-xs leading-relaxed text-muted-foreground">
+                            Document uploads, extracted field updates, alert acknowledgements, and
+                            submissions are logged here with timestamps.
+                          </p>
+                        </div>
                       ) : (
-                        <ol className="m-0 flex min-h-0 flex-1 list-none flex-col gap-2 overflow-y-auto p-0 pe-1">
+                        <ol className="m-0 flex min-h-0 flex-1 list-none flex-col divide-y overflow-y-auto p-0 pe-1">
                           {log.map((entry) => (
-                            <li key={entry.id}>
-                              <Card className="animate-card-in gap-1 rounded-xl bg-muted/40 px-3 py-2 shadow-none">
-                                <div className="flex items-center justify-between gap-2">
-                                  <Badge
-                                    variant={
-                                      entry.actor === "ocr"
-                                        ? "info"
-                                        : entry.actor === "officer"
-                                          ? "success"
-                                          : "secondary"
-                                    }
-                                    size="sm"
-                                    className="font-mono uppercase tracking-wider"
-                                  >
-                                    {entry.actor === "ocr"
-                                      ? "Auto-OCR"
+                            <li
+                              key={entry.id}
+                              className="animate-card-in flex flex-col gap-1 py-2.5 first:pt-0"
+                            >
+                              <div className="flex items-center justify-between gap-2 text-xs">
+                                <span
+                                  className={cn(
+                                    "font-medium",
+                                    entry.actor === "ocr"
+                                      ? "text-info-foreground"
                                       : entry.actor === "officer"
-                                        ? "Officer"
-                                        : "System"}
-                                  </Badge>
-                                  <span className="font-mono text-[10.5px] text-muted-foreground">
-                                    {entry.time}
-                                  </span>
-                                </div>
-                                <p className="m-0 break-words font-mono text-[11.5px] leading-relaxed text-foreground">
-                                  {entry.message}
-                                </p>
-                              </Card>
+                                        ? "text-success-foreground"
+                                        : "text-muted-foreground"
+                                  )}
+                                >
+                                  {entry.actor === "ocr"
+                                    ? "Auto-OCR"
+                                    : entry.actor === "officer"
+                                      ? "Officer"
+                                      : "System"}
+                                </span>
+                                <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                                  {entry.time}
+                                </span>
+                              </div>
+                              <p className="m-0 break-words font-mono text-[11.5px] leading-relaxed text-foreground">
+                                {entry.message}
+                              </p>
                             </li>
                           ))}
                         </ol>
@@ -421,16 +361,16 @@ function App() {
               <nav
                 aria-label="Sidebar views"
                 data-agent-hidden
-                className="fixed top-14 right-0 bottom-0 z-30 flex w-13 flex-col items-center justify-between border-s border-sidebar-border bg-sidebar py-2.5"
+                className="fixed top-13 right-0 bottom-0 z-30 flex w-12 flex-col items-center justify-between border-s border-sidebar-border bg-sidebar py-2"
               >
                 <div className="relative flex w-full flex-col items-center gap-1">
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "pointer-events-none absolute top-1.5 right-0 h-9 w-0.5 rounded-s bg-primary transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                      "pointer-events-none absolute top-1.5 right-0 h-8 w-0.5 bg-primary transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
                       sidebarOpen ? "opacity-100" : "opacity-0"
                     )}
-                    style={{ transform: `translateY(${activeTabIndex * 52}px)` }}
+                    style={{ transform: `translateY(${activeTabIndex * 48}px)` }}
                   />
 
                   <Tooltip>
@@ -442,23 +382,23 @@ function App() {
                           aria-pressed={sidebarOpen && activeTab === "agent"}
                           onClick={() => handleActivityTabClick("agent")}
                           className={cn(
-                            "relative flex h-12 w-full cursor-pointer items-center justify-center transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
+                            "relative flex h-11 w-full cursor-pointer items-center justify-center transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
                             sidebarOpen && activeTab === "agent"
-                              ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                              : "text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground"
+                              ? "text-foreground"
+                              : "text-sidebar-foreground hover:text-foreground"
                           )}
                         />
                       }
                     >
-                      <SparklesIcon className="size-4.5" aria-hidden="true" />
+                      <SparklesIcon className="size-4" aria-hidden="true" />
                       {isScanning ? (
                         <span
-                          className="absolute top-2 right-2 size-2 animate-pulse rounded-full bg-info"
+                          className="absolute top-2 right-2 size-1.5 animate-pulse rounded-full bg-info"
                           aria-hidden="true"
                         />
                       ) : (
                         messageCount > 0 && (
-                          <span className="absolute top-1.5 right-1.5 inline-grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 font-mono text-[10px] font-medium text-primary-foreground">
+                          <span className="absolute top-1.5 right-1.5 font-mono text-[10px] font-medium text-foreground tabular-nums">
                             {messageCount}
                           </span>
                         )
@@ -476,22 +416,22 @@ function App() {
                           aria-pressed={sidebarOpen && activeTab === "alerts"}
                           onClick={() => handleActivityTabClick("alerts")}
                           className={cn(
-                            "relative flex h-12 w-full cursor-pointer items-center justify-center transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
+                            "relative flex h-11 w-full cursor-pointer items-center justify-center transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
                             sidebarOpen && activeTab === "alerts"
-                              ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                              : "text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground"
+                              ? "text-foreground"
+                              : "text-sidebar-foreground hover:text-foreground"
                           )}
                         />
                       }
                     >
-                      <ShieldAlertIcon className="size-4.5" aria-hidden="true" />
+                      <ShieldAlertIcon className="size-4" aria-hidden="true" />
                       {totalAlerts > 0 && (
                         <span
                           className={cn(
-                            "absolute top-1.5 right-1.5 inline-grid h-4 min-w-4 place-items-center rounded-full px-1 font-mono text-[10px] font-medium transition-colors duration-200",
+                            "absolute top-1.5 right-1.5 font-mono text-[10px] font-semibold tabular-nums",
                             unackedAlerts > 0
-                              ? "bg-destructive text-white"
-                              : "bg-success text-white"
+                              ? "text-destructive-foreground"
+                              : "text-success-foreground"
                           )}
                         >
                           {unackedAlerts > 0 ? unackedAlerts : totalAlerts}
@@ -510,17 +450,17 @@ function App() {
                           aria-pressed={sidebarOpen && activeTab === "audit"}
                           onClick={() => handleActivityTabClick("audit")}
                           className={cn(
-                            "relative flex h-12 w-full cursor-pointer items-center justify-center transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
+                            "relative flex h-11 w-full cursor-pointer items-center justify-center transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
                             sidebarOpen && activeTab === "audit"
-                              ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                              : "text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground"
+                              ? "text-foreground"
+                              : "text-sidebar-foreground hover:text-foreground"
                           )}
                         />
                       }
                     >
-                      <ScrollTextIcon className="size-4.5" aria-hidden="true" />
+                      <ScrollTextIcon className="size-4" aria-hidden="true" />
                       {log.length > 0 && (
-                        <span className="absolute top-1.5 right-1.5 inline-grid h-4 min-w-4 place-items-center rounded-full bg-muted-foreground px-1 font-mono text-[10px] font-medium text-white">
+                        <span className="absolute top-1.5 right-1.5 font-mono text-[10px] font-medium text-muted-foreground tabular-nums">
                           {log.length}
                         </span>
                       )}
@@ -534,9 +474,10 @@ function App() {
                     render={
                       <Button
                         variant="ghost"
-                        size="icon"
+                        size="icon-sm"
                         aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
                         onClick={() => setSidebarOpen((open) => !open)}
+                        className="text-sidebar-foreground hover:text-foreground"
                       />
                     }
                   >

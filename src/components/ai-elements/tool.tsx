@@ -4,19 +4,11 @@ import {
   CollapsibleTrigger,
 } from "@ui-sdk/react/collapsible"
 import type { DynamicToolUIPart, ToolUIPart } from "ai"
-import {
-  CheckCircleIcon,
-  ChevronDownIcon,
-  CircleIcon,
-  ClockIcon,
-  WrenchIcon,
-  XCircleIcon,
-} from "lucide-react"
+import { ChevronDownIcon } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
 import { isValidElement } from "react"
 import { cn } from "../../lib/utils"
 import { Alert, AlertDescription } from "../ui/alert"
-import { Badge, type BadgeProps } from "../ui/badge"
 import { CodeBlock } from "./code-block"
 
 export type ToolProps = ComponentProps<typeof Collapsible>
@@ -25,7 +17,7 @@ export function Tool({ className, ...props }: ToolProps) {
   return (
     <Collapsible
       className={cn(
-        "group w-full overflow-hidden rounded-xl border bg-card shadow-xs/5",
+        "group w-full overflow-hidden rounded-lg border bg-background",
         className
       )}
       {...props}
@@ -57,43 +49,22 @@ const statusLabels: Record<string, string> = {
   "output-error": "Error",
 }
 
-const statusVariants: Record<string, BadgeProps["variant"]> = {
-  "approval-requested": "warning",
-  "approval-responded": "info",
-  "input-available": "info",
-  "input-streaming": "secondary",
-  "output-available": "success",
-  "output-denied": "warning",
-  "output-error": "error",
-}
-
-function getStatusIcon(status: string): ReactNode {
-  switch (status) {
-    case "approval-requested":
-      return <ClockIcon aria-hidden="true" />
-    case "approval-responded":
-      return <CheckCircleIcon aria-hidden="true" />
-    case "input-available":
-      return <ClockIcon className="animate-pulse" aria-hidden="true" />
-    case "input-streaming":
-      return <CircleIcon aria-hidden="true" />
-    case "output-available":
-      return <CheckCircleIcon aria-hidden="true" />
-    case "output-denied":
-    case "output-error":
-      return <XCircleIcon aria-hidden="true" />
-    default:
-      return <CircleIcon aria-hidden="true" />
-  }
+const statusClasses: Record<string, string> = {
+  "approval-requested": "text-warning-foreground",
+  "approval-responded": "text-info-foreground",
+  "input-available": "text-info-foreground",
+  "input-streaming": "text-muted-foreground",
+  "output-available": "text-success-foreground",
+  "output-denied": "text-warning-foreground",
+  "output-error": "text-destructive-foreground",
 }
 
 export function getStatusBadge(status: ToolPart["state"]) {
   const label = statusLabels[status] ?? status
   return (
-    <Badge variant={statusVariants[status] ?? "secondary"} size="sm">
-      {getStatusIcon(status)}
-      <span>{label}</span>
-    </Badge>
+    <span className={cn("text-xs font-medium", statusClasses[status] ?? "text-muted-foreground")}>
+      {label}
+    </span>
   )
 }
 
@@ -112,18 +83,17 @@ export function ToolHeader({
     <CollapsibleTrigger
       data-no-default-chevron
       className={cn(
-        "flex h-auto w-full cursor-pointer items-center justify-between gap-2.5 rounded-none border-none bg-muted/50 px-3 py-2.5 text-left text-foreground transition-colors hover:bg-accent",
+        "flex h-auto w-full cursor-pointer items-center justify-between gap-2.5 rounded-none border-none bg-muted/60 px-3 py-2 text-left text-foreground transition-colors hover:bg-accent",
         className
       )}
       {...props}
     >
-      <span className="flex min-w-0 flex-wrap items-center gap-2">
-        <WrenchIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <span className="flex min-w-0 flex-wrap items-baseline gap-2">
         <span className="text-xs font-medium text-foreground">{title ?? derivedName}</span>
         {getStatusBadge(state)}
       </span>
       <ChevronDownIcon
-        className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-open:rotate-180"
+        className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-150 group-data-open:rotate-180"
         aria-hidden="true"
       />
     </CollapsibleTrigger>
@@ -135,7 +105,7 @@ export type ToolContentProps = ComponentProps<typeof CollapsiblePanel>
 export function ToolContent({ className, ...props }: ToolContentProps) {
   return (
     <CollapsiblePanel
-      className={cn("flex flex-col gap-3 border-t bg-card p-3", className)}
+      className={cn("flex flex-col gap-3 border-t bg-background p-3", className)}
       {...props}
     />
   )
@@ -148,9 +118,7 @@ export type ToolInputProps = ComponentProps<"div"> & {
 export function ToolInput({ className, input, ...props }: ToolInputProps) {
   return (
     <div className={cn("flex flex-col gap-1.5 overflow-hidden", className)} {...props}>
-      <h4 className="m-0 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-        Parameters
-      </h4>
+      <h4 className="m-0 text-xs font-medium text-muted-foreground">Parameters</h4>
       <CodeBlock code={JSON.stringify(input ?? {}, null, 2)} language="json" />
     </div>
   )
@@ -180,7 +148,7 @@ export function ToolOutput({
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)} {...props}>
-      <h4 className="m-0 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+      <h4 className="m-0 text-xs font-medium text-muted-foreground">
         {errorText ? "Error" : "Result"}
       </h4>
       {errorText ? (

@@ -9,12 +9,10 @@ import {
   type UIMessage,
 } from "ai"
 import {
-  AlertOctagonIcon,
   CheckIcon,
   CopyIcon,
   PaperclipIcon,
   RefreshCwIcon,
-  ScanLineIcon,
 } from "lucide-react"
 import { agent } from "./agent"
 import { Attachment, Attachments } from "./components/ai-elements/attachments"
@@ -297,11 +295,10 @@ function ChatPanel({
       <Conversation>
         <ConversationContent>
           {messages.length === 0 ? (
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-5 pt-2">
               <ConversationEmptyState
-                icon={<ScanLineIcon className="size-5" aria-hidden="true" />}
                 title="Document & CDD Assistant"
-                description="Upload a passport, driver licence, or proof of address to extract details into the onboarding record, or ask for a compliance review."
+                description="Drop or attach a passport, driver licence, or proof of address to extract fields into the form, or ask for a compliance check."
               />
               <Suggestions>
                 {SUGGESTIONS.map((text) => (
@@ -433,7 +430,6 @@ function ChatPanel({
 
           {error && (
             <Alert variant="error">
-              <AlertOctagonIcon aria-hidden="true" />
               <AlertTitle>Assistant error</AlertTitle>
               <AlertDescription>{error.message}</AlertDescription>
             </Alert>

@@ -5,13 +5,6 @@ import { useCallback } from "react"
 import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom"
 import { cn } from "../../lib/utils"
 import { Button, type ButtonProps } from "../ui/button"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "../ui/empty"
 
 export type ConversationProps = ComponentProps<typeof StickToBottom>
 
@@ -53,24 +46,22 @@ export function ConversationEmptyState({
   className,
   title = "No messages yet",
   description = "Start a conversation to see messages here",
-  icon,
   children,
   ...props
 }: ConversationEmptyStateProps) {
   return (
-    <Empty className={cn("gap-3 px-4 py-6", className)} {...props}>
+    <div className={cn("flex flex-col gap-1 text-left", className)} {...props}>
       {children ?? (
-        <EmptyHeader>
-          {icon && <EmptyMedia variant="icon">{icon}</EmptyMedia>}
-          <EmptyTitle className="text-sm">{title}</EmptyTitle>
+        <>
+          <h3 className="m-0 text-sm font-semibold text-foreground">{title}</h3>
           {description && (
-            <EmptyDescription className="text-xs leading-relaxed">
+            <p className="m-0 text-xs leading-relaxed text-muted-foreground">
               {description}
-            </EmptyDescription>
+            </p>
           )}
-        </EmptyHeader>
+        </>
       )}
-    </Empty>
+    </div>
   )
 }
 

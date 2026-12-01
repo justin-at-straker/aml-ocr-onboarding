@@ -55,7 +55,7 @@ export function PromptInput({
       onDrop={handleDrop}
       data-dragging={dragging ? "" : undefined}
       className={cn(
-        "relative flex shrink-0 flex-col overflow-hidden rounded-xl border border-input bg-background bg-clip-padding shadow-xs/5 transition-shadow focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/24 data-dragging:border-dashed data-dragging:border-info data-dragging:bg-info/4",
+        "relative flex shrink-0 flex-col overflow-hidden rounded-lg border border-input bg-background transition-colors focus-within:border-primary data-dragging:border-dashed data-dragging:border-primary data-dragging:bg-muted",
         className
       )}
       {...props}

@@ -1,23 +1,7 @@
 import { Checkbox, CheckboxIndicator } from "@ui-sdk/react/checkbox"
 import { Field, FieldLabel } from "@ui-sdk/react/field"
-import {
-  AlertOctagonIcon,
-  AlertTriangleIcon,
-  CheckCircle2Icon,
-  CheckIcon,
-  InfoIcon,
-  ShieldCheckIcon,
-} from "lucide-react"
+import { CheckIcon } from "lucide-react"
 import type { ComplianceAlert } from "./compliance-alerts"
-import { Badge } from "./components/ui/badge"
-import { Card } from "./components/ui/card"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "./components/ui/empty"
 import { cn } from "./lib/utils"
 
 export type AckRecord = { fingerprint: string; at: string }
@@ -33,6 +17,12 @@ export interface ComplianceAlertsPanelProps {
   compact?: boolean
 }
 
+const SEVERITY_LABELS: Record<ComplianceAlert["severity"], string> = {
+  critical: "Critical",
+  high: "High",
+  medium: "Medium",
+}
+
 export function ComplianceAlertsPanel({
   alerts,
   getAck,
@@ -44,93 +34,74 @@ export function ComplianceAlertsPanel({
 
   if (alerts.length === 0) {
     return (
-      <Empty className="px-4 py-10">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <ShieldCheckIcon className="text-success-foreground" aria-hidden="true" />
-          </EmptyMedia>
-          <EmptyTitle className="text-sm">No compliance alerts raised</EmptyTitle>
-          <EmptyDescription className="text-xs leading-relaxed">
-            Upload a document or update onboarding details. Any AML/CDD risks, expired IDs, or
-            verification checks requiring officer acknowledgement will appear here.
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <div className="py-10 text-left">
+        <h3 className="m-0 text-sm font-medium text-foreground">
+          No compliance alerts raised
+        </h3>
+        <p className="m-0 mt-1 text-xs leading-relaxed text-muted-foreground">
+          Upload a document or update onboarding details. Expired IDs, missing proof of address,
+          or PEP flags requiring officer acknowledgement appear here.
+        </p>
+      </div>
     )
   }
 
   return (
     <section
       className={cn(
-        "flex flex-col gap-3",
-        !compact &&
-          cn(
-            "rounded-2xl border p-4 transition-colors",
-            unacknowledged.length === 0
-              ? "border-success/32 bg-success/4"
-              : "border-warning/32 bg-warning/4"
-          )
+        "flex flex-col gap-4",
+        !compact && "border-t pt-6"
       )}
       aria-label="Compliance alerts"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="m-0 text-xs leading-relaxed text-muted-foreground">
-          Compliance officer sign-off required for each flagged risk before submission.
+          Officer sign-off required for each flagged risk before submission.
         </p>
-        <Badge
-          variant={unacknowledged.length === 0 ? "success" : "error"}
-          className="font-mono"
+        <span
+          className={cn(
+            "text-xs font-medium tabular-nums",
+            unacknowledged.length === 0
+              ? "text-success-foreground"
+              : "text-destructive-foreground"
+          )}
         >
           {acknowledgedCount} / {alerts.length} acknowledged
-        </Badge>
+        </span>
       </div>
 
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col divide-y border-y">
         {alerts.map((alert) => {
           const ack = getAck(alert)
           return (
-            <Card
+            <div
               key={alert.id}
-              className={cn(
-                "animate-card-in gap-2 rounded-xl px-3.5 py-3 transition-colors duration-200",
-                ack
-                  ? "border-success/32 bg-card"
-                  : alert.severity === "critical"
-                    ? "border-destructive/32 bg-destructive/4"
-                    : alert.severity === "high"
-                      ? "border-warning/32 bg-warning/4"
-                      : "border-info/32 bg-info/4"
-              )}
+              className="animate-card-in flex flex-col gap-2 py-4"
             >
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Badge
-                  variant={
-                    alert.severity === "critical"
-                      ? "error"
-                      : alert.severity === "high"
-                        ? "warning"
-                        : "info"
-                  }
-                  size="sm"
-                  className="font-mono uppercase tracking-wider"
-                >
-                  {alert.severity === "critical" ? (
-                    <AlertOctagonIcon aria-hidden="true" />
-                  ) : alert.severity === "high" ? (
-                    <AlertTriangleIcon aria-hidden="true" />
-                  ) : (
-                    <InfoIcon aria-hidden="true" />
-                  )}
-                  {alert.severity}
-                </Badge>
-                <h3 className="m-0 min-w-36 flex-1 text-[13px] font-semibold text-foreground">
-                  {alert.title}
-                </h3>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <span
+                    className={cn(
+                      "text-xs font-semibold",
+                      ack
+                        ? "text-success-foreground"
+                        : alert.severity === "critical"
+                          ? "text-destructive-foreground"
+                          : alert.severity === "high"
+                            ? "text-warning-foreground"
+                            : "text-info-foreground"
+                    )}
+                  >
+                    {SEVERITY_LABELS[alert.severity]}
+                  </span>
+                  <h3 className="m-0 text-[13px] font-semibold text-foreground">
+                    {alert.title}
+                  </h3>
+                </div>
                 {ack && (
-                  <Badge variant="success" size="sm" className="font-mono">
-                    <CheckCircle2Icon aria-hidden="true" />
-                    {ack.at}
-                  </Badge>
+                  <span className="font-mono text-[11px] text-success-foreground tabular-nums">
+                    Acknowledged {ack.at}
+                  </span>
                 )}
               </div>
 
@@ -140,7 +111,7 @@ export function ComplianceAlertsPanel({
                 {alert.action}
               </p>
 
-              <Field className="mt-0.5 flex-row items-center gap-2 border-t border-dashed pt-2">
+              <Field className="mt-1 flex-row items-center gap-2">
                 <Checkbox
                   name={`ack-${alert.id}`}
                   checked={Boolean(ack)}
@@ -156,7 +127,7 @@ export function ComplianceAlertsPanel({
                   {alert.ackLabel}
                 </FieldLabel>
               </Field>
-            </Card>
+            </div>
           )
         })}
       </div>

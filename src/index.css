@@ -54,41 +54,41 @@
 :root {
   color-scheme: light;
   --accent: --alpha(var(--color-black) / 4%);
-  --accent-foreground: var(--color-neutral-800);
+  --accent-foreground: var(--color-neutral-900);
   --background: var(--color-white);
-  --border: --alpha(var(--color-black) / 8%);
+  --border: --alpha(var(--color-black) / 9%);
   --card: var(--color-white);
-  --card-foreground: var(--color-neutral-800);
-  --destructive: var(--color-red-500);
+  --card-foreground: var(--color-neutral-900);
+  --destructive: var(--color-red-600);
   --destructive-foreground: var(--color-red-700);
-  --foreground: var(--color-neutral-800);
-  --info: var(--color-blue-500);
+  --foreground: var(--color-neutral-900);
+  --info: var(--color-blue-600);
   --info-foreground: var(--color-blue-700);
-  --input: --alpha(var(--color-black) / 10%);
-  --muted: --alpha(var(--color-black) / 4%);
-  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 90%, var(--color-black));
+  --input: --alpha(var(--color-black) / 14%);
+  --muted: var(--color-neutral-50);
+  --muted-foreground: var(--color-neutral-600);
   --popover: var(--color-white);
-  --popover-foreground: var(--color-neutral-800);
-  --primary: var(--color-neutral-800);
-  --primary-foreground: var(--color-neutral-50);
+  --popover-foreground: var(--color-neutral-900);
+  --primary: var(--color-neutral-900);
+  --primary-foreground: var(--color-white);
   --ring: var(--color-neutral-400);
   --secondary: --alpha(var(--color-black) / 4%);
-  --secondary-foreground: var(--color-neutral-800);
-  --success: var(--color-emerald-500);
+  --secondary-foreground: var(--color-neutral-900);
+  --success: var(--color-emerald-600);
   --success-foreground: var(--color-emerald-700);
-  --warning: var(--color-amber-500);
-  --warning-foreground: var(--color-amber-700);
-  --code: var(--color-white);
+  --warning: var(--color-amber-600);
+  --warning-foreground: var(--color-amber-800);
+  --code: var(--color-neutral-50);
   --code-foreground: var(--foreground);
   --code-highlight: --alpha(var(--color-black) / 4%);
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --sidebar: var(--color-neutral-50);
-  --sidebar-accent: --alpha(var(--color-black) / 4%);
-  --sidebar-accent-foreground: var(--color-neutral-800);
-  --sidebar-border: --alpha(var(--color-black) / 6%);
-  --sidebar-foreground: color-mix(in srgb, var(--color-neutral-800) 64%, var(--sidebar));
-  --sidebar-primary: var(--color-neutral-800);
-  --sidebar-primary-foreground: var(--color-neutral-50);
+  --sidebar-accent: --alpha(var(--color-black) / 5%);
+  --sidebar-accent-foreground: var(--color-neutral-900);
+  --sidebar-border: --alpha(var(--color-black) / 8%);
+  --sidebar-foreground: var(--color-neutral-600);
+  --sidebar-primary: var(--color-neutral-900);
+  --sidebar-primary-foreground: var(--color-white);
   --sidebar-ring: var(--color-neutral-400);
 
   --ui-background: var(--background);
@@ -113,10 +113,16 @@
     @apply border-border outline-ring/50;
   }
 
+  ::selection {
+    background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+    color: var(--foreground);
+  }
+
   body {
     position: relative;
-    background-color: var(--color-neutral-50);
+    background-color: var(--background);
     color: var(--foreground);
+    caret-color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -133,6 +139,11 @@
   h3 {
     font-family: var(--font-heading);
     letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 }
 
@@ -151,10 +162,8 @@
     border-radius: 0.5rem;
     border-color: var(--input);
     background-color: var(--background);
-    background-clip: padding-box;
     color: var(--foreground);
     font-size: 0.875rem;
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
     transition:
       border-color 150ms ease,
       box-shadow 150ms ease,
@@ -166,10 +175,8 @@
     border-radius: 0.5rem;
     border-color: var(--input);
     background-color: var(--background);
-    background-clip: padding-box;
     color: var(--foreground);
     font-size: 0.875rem;
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
     transition:
       border-color 150ms ease,
       box-shadow 150ms ease;
@@ -179,12 +186,12 @@
   [data-slot="menu-content"] {
     background-color: var(--popover);
     border-color: var(--border);
-    border-radius: 0.75rem;
-    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.14);
+    border-radius: 0.625rem;
+    box-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.14);
     transform-origin: var(--transform-origin, top center);
     transition:
-      opacity 160ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   [data-slot="select-content"]:is([data-starting-style], [data-ending-style]),
@@ -200,7 +207,7 @@
   }
 
   [data-slot="alert-dialog-backdrop"] {
-    transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   [data-slot="alert-dialog-backdrop"]:is([data-starting-style], [data-ending-style]) {
@@ -209,40 +216,40 @@
 
   [data-slot="alert-dialog-content"] {
     transition:
-      opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+      opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   [data-slot="alert-dialog-content"]:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
-    transform: translateY(12px) scale(0.96);
+    transform: translateY(10px) scale(0.97);
   }
 
   [data-slot="checkbox-indicator"],
   [data-slot="radio-indicator"] {
     transition:
-      opacity 150ms ease,
-      transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      opacity 140ms ease,
+      transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   [data-slot="checkbox-indicator"]:is([data-starting-style], [data-ending-style]),
   [data-slot="radio-indicator"]:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
-    transform: scale(0.5);
+    transform: scale(0.6);
   }
 
   [data-slot="switch"] {
-    transition: background-color 180ms ease, border-color 180ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease;
   }
 
   [data-slot="switch-thumb"] {
-    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   [data-slot="progress-indicator"] {
     transition:
-      width 420ms cubic-bezier(0.16, 1, 0.3, 1),
-      background-color 250ms ease;
+      width 360ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 220ms ease;
   }
 
   [data-slot="tabs-list"] {
@@ -257,13 +264,13 @@
     font-family: var(--font-heading);
     font-size: 0.875rem;
     font-weight: 500;
-    padding: 0 0 0.65rem;
+    padding: 0 0 0.625rem;
     border-radius: 0;
     background: none;
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
     color: var(--muted-foreground);
-    transition: color 160ms ease, border-color 180ms ease;
+    transition: color 150ms ease, border-color 160ms ease;
   }
 
   [data-slot="tabs-tab"][data-selected] {
@@ -275,11 +282,11 @@
   }
 
   [data-slot="tabs-panel"]:not([hidden]) {
-    animation: panelEnter 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: panelEnter 180ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   [data-slot="collapsible-panel"]:not([hidden]) {
-    animation: panelEnter 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: panelEnter 180ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   [data-slot="field-label"] {
@@ -296,11 +303,11 @@
 }
 
 .animate-panel-in {
-  animation: panelEnter 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: panelEnter 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .animate-card-in {
-  animation: cardEnter 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: cardEnter 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .scanner-scanning::after {
@@ -309,8 +316,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--info), var(--success), transparent);
-  box-shadow: 0 0 12px var(--info);
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
   animation: scanSweep 1.6s ease-in-out infinite;
   pointer-events: none;
 }
@@ -318,7 +324,7 @@
 @keyframes panelEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -329,11 +335,11 @@
 @keyframes cardEnter {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
