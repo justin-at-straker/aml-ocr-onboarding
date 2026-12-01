@@ -692,19 +692,21 @@ function AmlOnboarding({
                       aria-label="Uploaded scans"
                       className="mt-2.5 flex w-full max-w-none flex-col divide-y rounded-lg border bg-background"
                     >
-                      <FileInputItem className="animate-card-in flex items-center gap-3 px-3 py-2">
+                      <FileInputItem className="animate-card-in flex items-center justify-between gap-3 px-3 py-2">
                         {({ file }) => (
                           <>
-                            <DocumentThumbnail file={file} />
-                            <div className="flex min-w-0 flex-1 flex-col">
-                              <span className="truncate text-[13px] font-medium text-foreground">
-                                {file.name}
-                              </span>
-                              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                                {formatFileSize(file.size)}
-                              </span>
+                            <div className="flex min-w-0 flex-1 items-center gap-3">
+                              <DocumentThumbnail file={file} />
+                              <div className="flex min-w-0 flex-1 flex-col">
+                                <span className="truncate text-[13px] font-medium text-foreground">
+                                  {file.name}
+                                </span>
+                                <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                                  {formatFileSize(file.size)}
+                                </span>
+                              </div>
                             </div>
-                            <FileInputItemRemove className="grid size-7 place-items-center rounded-md p-0 text-muted-foreground hover:text-foreground">
+                            <FileInputItemRemove className="grid size-7 shrink-0 place-items-center rounded-md p-0 text-muted-foreground hover:text-foreground">
                               <XIcon className="size-4" aria-hidden="true" />
                             </FileInputItemRemove>
                           </>
