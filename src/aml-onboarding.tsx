@@ -69,7 +69,7 @@ import {
   ComplianceAlertsPanel,
   type AckRecord,
 } from "./compliance-alerts-panel"
-import { Alert, AlertAction, AlertDescription, AlertTitle } from "./components/ui/alert"
+import { Alert, AlertDescription, AlertTitle } from "./components/ui/alert"
 import { Button as CossButton, buttonVariants } from "./components/ui/button"
 import { toastManager } from "./components/ui/toast"
 import { cn } from "./lib/utils"
@@ -627,38 +627,13 @@ function AmlOnboarding({
               </ProgressTrack>
             </Progress>
 
-            {activeAlerts.length > 0 &&
-              (renderAlertsInSidebar ? (
-                <Alert variant={unacknowledgedAlerts.length === 0 ? "success" : "warning"}>
-                  <AlertTitle>
-                    {unacknowledgedAlerts.length === 0
-                      ? "Compliance alerts cleared"
-                      : `${unacknowledgedAlerts.length} of ${activeAlerts.length} compliance alerts require acknowledgement`}
-                  </AlertTitle>
-                  <AlertDescription>
-                    {unacknowledgedAlerts.length === 0
-                      ? `All ${activeAlerts.length} compliance alerts have been acknowledged.`
-                      : "Review and acknowledge each flagged item in the Alerts sidebar before submitting."}
-                  </AlertDescription>
-                  {onOpenAlertsSidebar && (
-                    <AlertAction>
-                      <CossButton
-                        variant="outline"
-                        size="xs"
-                        onClick={onOpenAlertsSidebar}
-                      >
-                        Review alerts
-                      </CossButton>
-                    </AlertAction>
-                  )}
-                </Alert>
-              ) : (
-                <ComplianceAlertsPanel
-                  alerts={activeAlerts}
-                  getAck={getAck}
-                  onAckChange={handleAlertAckChange}
-                />
-              ))}
+            {activeAlerts.length > 0 && !renderAlertsInSidebar && (
+              <ComplianceAlertsPanel
+                alerts={activeAlerts}
+                getAck={getAck}
+                onAckChange={handleAlertAckChange}
+              />
+            )}
 
             <section
               className={cn(
