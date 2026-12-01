@@ -43,7 +43,7 @@ export function Attachment({
   return (
     <div
       className={cn(
-        "inline-flex max-w-full items-center gap-2 rounded-lg border border-[#bfd2ff] bg-[#eef4ff] px-2 py-1 text-xs text-[#1b3ea8]",
+        "inline-flex max-w-full items-center gap-2 rounded-lg border bg-card px-2 py-1 text-xs text-foreground shadow-xs/5",
         className
       )}
       {...props}
@@ -52,12 +52,12 @@ export function Attachment({
         <img
           src={data.url}
           alt={label}
-          className="size-6 shrink-0 rounded border border-[#bfd2ff] object-cover"
+          className="size-6 shrink-0 rounded border object-cover"
         />
       ) : data.mediaType === "application/pdf" ? (
-        <FileTextIcon className="size-3.5 shrink-0" aria-hidden="true" />
+        <FileTextIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
       ) : (
-        <PaperclipIcon className="size-3.5 shrink-0" aria-hidden="true" />
+        <PaperclipIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
       )}
       <span className="max-w-44 truncate font-mono text-[11px] font-medium">
         {label}
@@ -67,7 +67,7 @@ export function Attachment({
           type="button"
           aria-label={`Remove ${label}`}
           onClick={onRemove}
-          className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded hover:bg-[#d8e5ff]"
+          className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           <XIcon className="size-3" aria-hidden="true" />
         </button>

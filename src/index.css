@@ -2,65 +2,136 @@
 @import "tailwindcss";
 @import "@ui-sdk/core/web.css" layer(components);
 
-@theme {
-  --color-brand-blue: #3366ff;
-  --color-brand-blue-hover: #264dbf;
-  --color-brand-mint: #93ffbb;
-  --color-brand-green: #49b269;
-  --color-brand-cyan: #77e5fc;
-  --color-brand-ink: #1a1d20;
-  --color-brand-slate: #4d5661;
-  --color-brand-page: #f3f7fa;
-  --color-brand-surface: #f8fbfe;
-  --color-brand-border: #dce3ea;
-  --color-brand-input: #7b8796;
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "Geist Mono", ui-monospace, monospace;
 
-  --color-background: #ffffff;
-  --color-foreground: #1a1d20;
-  --color-popover: #ffffff;
-  --color-popover-foreground: #1a1d20;
-  --color-muted: #ecf2f7;
-  --color-muted-foreground: #4d5661;
-  --color-border: #dce3ea;
-  --color-ring: #264dbf;
-  --color-destructive: #c62828;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-code: var(--code);
+  --color-code-foreground: var(--code-foreground);
+  --color-code-highlight: var(--code-highlight);
 
-  --font-sans: "DM Sans", Helvetica, Arial, sans-serif;
-  --font-display: "Plus Jakarta Sans", Helvetica, Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
 }
 
 :root {
   color-scheme: light;
-  --ui-background: #ffffff;
-  --ui-foreground: #1a1d20;
-  --ui-muted: #ecf2f7;
-  --ui-muted-foreground: #4d5661;
-  --ui-border: #dce3ea;
-  --ui-input: #7b8796;
-  --ui-primary: #3366ff;
-  --ui-primary-foreground: #ffffff;
-  --ui-destructive: #c62828;
-  --ui-ring: #264dbf;
-  --ui-ring-border: #3366ff;
-  --ui-shadow: rgb(26 29 32 / 0.12);
+  --accent: --alpha(var(--color-black) / 4%);
+  --accent-foreground: var(--color-neutral-800);
+  --background: var(--color-white);
+  --border: --alpha(var(--color-black) / 8%);
+  --card: var(--color-white);
+  --card-foreground: var(--color-neutral-800);
+  --destructive: var(--color-red-500);
+  --destructive-foreground: var(--color-red-700);
+  --foreground: var(--color-neutral-800);
+  --info: var(--color-blue-500);
+  --info-foreground: var(--color-blue-700);
+  --input: --alpha(var(--color-black) / 10%);
+  --muted: --alpha(var(--color-black) / 4%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 90%, var(--color-black));
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-neutral-800);
+  --primary: var(--color-neutral-800);
+  --primary-foreground: var(--color-neutral-50);
+  --ring: var(--color-neutral-400);
+  --secondary: --alpha(var(--color-black) / 4%);
+  --secondary-foreground: var(--color-neutral-800);
+  --success: var(--color-emerald-500);
+  --success-foreground: var(--color-emerald-700);
+  --warning: var(--color-amber-500);
+  --warning-foreground: var(--color-amber-700);
+  --code: var(--color-white);
+  --code-foreground: var(--foreground);
+  --code-highlight: --alpha(var(--color-black) / 4%);
+  --radius: 0.625rem;
+  --sidebar: var(--color-neutral-50);
+  --sidebar-accent: --alpha(var(--color-black) / 4%);
+  --sidebar-accent-foreground: var(--color-neutral-800);
+  --sidebar-border: --alpha(var(--color-black) / 6%);
+  --sidebar-foreground: color-mix(in srgb, var(--color-neutral-800) 64%, var(--sidebar));
+  --sidebar-primary: var(--color-neutral-800);
+  --sidebar-primary-foreground: var(--color-neutral-50);
+  --sidebar-ring: var(--color-neutral-400);
+
+  --ui-background: var(--background);
+  --ui-foreground: var(--foreground);
+  --ui-muted: var(--muted);
+  --ui-muted-foreground: var(--muted-foreground);
+  --ui-border: var(--border);
+  --ui-input: var(--input);
+  --ui-primary: var(--primary);
+  --ui-primary-foreground: var(--primary-foreground);
+  --ui-destructive: var(--destructive);
+  --ui-ring: var(--ring);
+  --ui-ring-border: var(--primary);
+  --ui-shadow: rgb(0 0 0 / 0.08);
   --ui-radius: 0.5rem;
   --ui-font-sans: var(--font-sans);
   --ui-font-mono: var(--font-mono);
 }
 
 @layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
   body {
-    background-color: var(--color-brand-page);
-    color: var(--color-brand-ink);
+    position: relative;
+    background-color: var(--color-neutral-50);
+    color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     letter-spacing: -0.02em;
   }
 }
@@ -75,12 +146,15 @@
   [data-slot="select-trigger"],
   [data-slot="date-input"] {
     width: 100%;
-    height: 2.5rem;
+    height: 2.25rem;
     padding-inline: 0.75rem;
-    border-color: var(--ui-input);
-    background-color: #ffffff;
-    color: var(--color-brand-ink);
-    font-size: 0.9rem;
+    border-radius: 0.5rem;
+    border-color: var(--input);
+    background-color: var(--background);
+    background-clip: padding-box;
+    color: var(--foreground);
+    font-size: 0.875rem;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
     transition:
       border-color 150ms ease,
       box-shadow 150ms ease,
@@ -88,11 +162,14 @@
   }
 
   [data-slot="textarea"] {
-    padding: 0.65rem 0.75rem;
-    border-color: var(--ui-input);
-    background-color: #ffffff;
-    color: var(--color-brand-ink);
-    font-size: 0.9rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.5rem;
+    border-color: var(--input);
+    background-color: var(--background);
+    background-clip: padding-box;
+    color: var(--foreground);
+    font-size: 0.875rem;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
     transition:
       border-color 150ms ease,
       box-shadow 150ms ease;
@@ -100,8 +177,10 @@
 
   [data-slot="select-content"],
   [data-slot="menu-content"] {
-    background-color: #ffffff;
-    border-color: var(--ui-border);
+    background-color: var(--popover);
+    border-color: var(--border);
+    border-radius: 0.75rem;
+    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.14);
     transform-origin: var(--transform-origin, top center);
     transition:
       opacity 160ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -116,8 +195,8 @@
 
   [data-slot="select-item"][data-highlighted],
   [data-slot="menu-item"][data-highlighted] {
-    background-color: #eef4ff;
-    color: var(--color-brand-ink);
+    background-color: var(--accent);
+    color: var(--accent-foreground);
   }
 
   [data-slot="alert-dialog-backdrop"] {
@@ -168,28 +247,29 @@
 
   [data-slot="tabs-list"] {
     gap: 1.5rem;
-    border-bottom: 1px solid var(--ui-border);
+    border-bottom: 1px solid var(--border);
     background: none;
     padding: 0;
     border-radius: 0;
   }
 
   [data-slot="tabs-tab"] {
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-family: var(--font-heading);
+    font-size: 0.875rem;
+    font-weight: 500;
     padding: 0 0 0.65rem;
     border-radius: 0;
     background: none;
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
-    color: var(--ui-muted-foreground);
+    color: var(--muted-foreground);
     transition: color 160ms ease, border-color 180ms ease;
   }
 
   [data-slot="tabs-tab"][data-selected] {
-    color: var(--color-brand-ink);
-    border-bottom-color: var(--color-brand-blue);
+    color: var(--foreground);
+    font-weight: 600;
+    border-bottom-color: var(--primary);
     background: none;
     box-shadow: none;
   }
@@ -203,9 +283,9 @@
   }
 
   [data-slot="field-label"] {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--color-brand-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--foreground);
   }
 
   /* Custom collapsible triggers render their own icons, so hide web.css's default chevron. */
@@ -228,9 +308,9 @@
   position: absolute;
   left: 0;
   right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, #3366ff, #93ffbb, transparent);
-  box-shadow: 0 0 14px #3366ff;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--info), var(--success), transparent);
+  box-shadow: 0 0 12px var(--info);
   animation: scanSweep 1.6s ease-in-out infinite;
   pointer-events: none;
 }

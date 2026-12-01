@@ -1,5 +1,5 @@
 import type { ChatStatus } from "ai"
-import { CornerDownLeftIcon, Loader2Icon, SquareIcon } from "lucide-react"
+import { CornerDownLeftIcon, SquareIcon } from "lucide-react"
 import {
   useState,
   type ClipboardEvent,
@@ -10,7 +10,7 @@ import {
   type KeyboardEvent,
 } from "react"
 import { cn } from "../../lib/utils"
-import { ShadcnButton, type ShadcnButtonProps } from "../ui/button"
+import { Button, type ButtonProps } from "../ui/button"
 
 export type PromptInputProps = Omit<ComponentProps<"form">, "onSubmit"> & {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
@@ -55,7 +55,7 @@ export function PromptInput({
       onDrop={handleDrop}
       data-dragging={dragging ? "" : undefined}
       className={cn(
-        "flex shrink-0 flex-col overflow-hidden rounded-xl border border-brand-input bg-white shadow-xs transition-colors focus-within:border-brand-blue focus-within:ring-2 focus-within:ring-brand-blue/20 data-dragging:border-dashed data-dragging:border-brand-blue data-dragging:bg-[#eef4ff]",
+        "relative flex shrink-0 flex-col overflow-hidden rounded-xl border border-input bg-background bg-clip-padding shadow-xs/5 transition-shadow focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/24 data-dragging:border-dashed data-dragging:border-info data-dragging:bg-info/4",
         className
       )}
       {...props}
@@ -70,7 +70,7 @@ export function PromptInputHeader({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-1.5 border-b border-brand-border bg-brand-surface px-3 py-2",
+        "flex flex-wrap items-center gap-1.5 border-b bg-muted/50 px-3 py-2",
         className
       )}
       {...props}
@@ -121,7 +121,7 @@ export function PromptInputTextarea({
       onKeyDown={handleKeyDown}
       onPaste={handlePaste}
       className={cn(
-        "max-h-32 min-h-14 w-full resize-none border-none bg-transparent px-3.5 pt-2.5 pb-1 text-[13.5px] leading-relaxed text-brand-ink outline-none placeholder:text-brand-slate",
+        "max-h-32 min-h-14 w-full resize-none border-none bg-transparent px-3.5 pt-2.5 pb-1 text-sm leading-relaxed text-foreground outline-none placeholder:text-muted-foreground",
         className
       )}
       {...props}
@@ -151,20 +151,20 @@ export function PromptInputTools({
 export function PromptInputButton({
   className,
   variant = "ghost",
-  size = "sm",
+  size = "xs",
   ...props
-}: ShadcnButtonProps) {
+}: ButtonProps) {
   return (
-    <ShadcnButton
+    <Button
       variant={variant}
       size={size}
-      className={cn("h-8 px-2 text-xs font-medium", className)}
+      className={cn("text-muted-foreground hover:text-foreground", className)}
       {...props}
     />
   )
 }
 
-export type PromptInputSubmitProps = Omit<ShadcnButtonProps, "type"> & {
+export type PromptInputSubmitProps = Omit<ButtonProps, "type"> & {
   status?: ChatStatus
   onStop?: () => void
 }
@@ -181,32 +181,29 @@ export function PromptInputSubmit({
 
   if (isStreaming && onStop) {
     return (
-      <ShadcnButton
+      <Button
         size="icon-sm"
         onClick={onStop}
         aria-label="Stop response"
-        className={cn("border-brand-ink bg-brand-ink hover:bg-brand-slate", className)}
+        className={className}
         {...props}
       >
-        <SquareIcon className="size-3.5 fill-current" aria-hidden="true" />
-      </ShadcnButton>
+        <SquareIcon className="size-3 fill-current" aria-hidden="true" />
+      </Button>
     )
   }
 
   return (
-    <ShadcnButton
+    <Button
       type="submit"
       size="icon-sm"
-      disabled={disabled || isSubmitted}
+      loading={isSubmitted}
+      disabled={disabled}
       aria-label="Send message"
       className={className}
       {...props}
     >
-      {isSubmitted ? (
-        <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
-      ) : (
-        <CornerDownLeftIcon className="size-4" aria-hidden="true" />
-      )}
-    </ShadcnButton>
+      <CornerDownLeftIcon aria-hidden="true" />
+    </Button>
   )
 }

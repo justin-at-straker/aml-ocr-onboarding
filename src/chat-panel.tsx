@@ -51,7 +51,8 @@ import {
   ToolInput,
   ToolOutput,
 } from "./components/ai-elements/tool"
-import { Alert, AlertDescription } from "./components/ui/alert"
+import { Alert, AlertDescription, AlertTitle } from "./components/ui/alert"
+import { anchoredToastManager } from "./components/ui/toast"
 import { prepareFileForOcr } from "./sample-docs"
 
 export interface ChatPanelHandle {
@@ -269,7 +270,7 @@ function ChatPanel({
     setStagedPreviews((current) => current.filter((_, i) => i !== index))
   }
 
-  async function copyMessageText(message: UIMessage) {
+  async function copyMessageText(message: UIMessage, anchor: HTMLElement | null) {
     const text = message.parts
       .filter((part) => part.type === "text")
       .map((part) => part.text)
@@ -277,6 +278,14 @@ function ChatPanel({
     try {
       await navigator.clipboard?.writeText(text)
       setCopiedMessageId(message.id)
+      if (anchor) {
+        anchoredToastManager.add({
+          title: "Copied",
+          data: { tooltipStyle: true },
+          positionerProps: { anchor },
+          timeout: 1400,
+        })
+      }
       setTimeout(() => setCopiedMessageId(null), 1600)
     } catch {
       setCopiedMessageId(null)
@@ -390,10 +399,13 @@ function ChatPanel({
                     <MessageActions>
                       <MessageAction
                         label="Copy response"
-                        onClick={() => copyMessageText(message)}
+                        onClick={(event) => copyMessageText(message, event.currentTarget)}
                       >
                         {copiedMessageId === message.id ? (
-                          <CheckIcon className="size-3.5 text-green-700" aria-hidden="true" />
+                          <CheckIcon
+                            className="size-3.5 text-success-foreground"
+                            aria-hidden="true"
+                          />
                         ) : (
                           <CopyIcon className="size-3.5" aria-hidden="true" />
                         )}
@@ -420,8 +432,9 @@ function ChatPanel({
           )}
 
           {error && (
-            <Alert variant="destructive">
+            <Alert variant="error">
               <AlertOctagonIcon aria-hidden="true" />
+              <AlertTitle>Assistant error</AlertTitle>
               <AlertDescription>{error.message}</AlertDescription>
             </Alert>
           )}

@@ -1,6 +1,7 @@
 import { useState, type ComponentProps } from "react"
 import { CheckIcon, CopyIcon } from "lucide-react"
 import { cn } from "../../lib/utils"
+import { Button } from "../ui/button"
 
 export type CodeBlockProps = ComponentProps<"div"> & {
   code: string
@@ -27,25 +28,23 @@ export function CodeBlock({
 
   return (
     <div
-      className={cn(
-        "overflow-hidden rounded-lg border border-brand-border bg-brand-page",
-        className
-      )}
+      className={cn("overflow-hidden rounded-lg border bg-code", className)}
       {...props}
     >
-      <div className="flex items-center justify-between border-b border-brand-border bg-muted px-2.5 py-1">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-brand-slate">
+      <div className="flex items-center justify-between border-b bg-muted px-2.5 py-1">
+        <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
           {language}
         </span>
-        <button
-          type="button"
-          className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-brand-slate transition-colors hover:bg-white hover:text-brand-ink"
+        <Button
+          variant="ghost"
+          size="xs"
           onClick={handleCopy}
           aria-label="Copy tool payload"
+          className="h-5 px-1.5 text-[11px] text-muted-foreground"
         >
           {copied ? (
             <>
-              <CheckIcon className="size-3" aria-hidden="true" />
+              <CheckIcon className="size-3 text-success-foreground" aria-hidden="true" />
               <span>Copied</span>
             </>
           ) : (
@@ -54,9 +53,9 @@ export function CodeBlock({
               <span>Copy</span>
             </>
           )}
-        </button>
+        </Button>
       </div>
-      <pre className="m-0 max-h-44 overflow-auto px-3 py-2.5 font-mono text-[11.5px] leading-relaxed text-brand-ink">
+      <pre className="m-0 max-h-44 overflow-auto px-3 py-2.5 font-mono text-[11.5px] leading-relaxed text-code-foreground">
         <code>{code}</code>
       </pre>
     </div>

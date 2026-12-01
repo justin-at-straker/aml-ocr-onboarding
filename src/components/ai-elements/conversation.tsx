@@ -4,7 +4,14 @@ import type { ComponentProps, ReactNode } from "react"
 import { useCallback } from "react"
 import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom"
 import { cn } from "../../lib/utils"
-import { ShadcnButton, type ShadcnButtonProps } from "../ui/button"
+import { Button, type ButtonProps } from "../ui/button"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../ui/empty"
 
 export type ConversationProps = ComponentProps<typeof StickToBottom>
 
@@ -30,7 +37,7 @@ export function ConversationContent({
 }: ConversationContentProps) {
   return (
     <StickToBottom.Content
-      className={cn("flex flex-col gap-5 py-2 pr-1", className)}
+      className={cn("flex flex-col gap-5 py-2 pe-1", className)}
       {...props}
     />
   )
@@ -51,35 +58,23 @@ export function ConversationEmptyState({
   ...props
 }: ConversationEmptyStateProps) {
   return (
-    <div
-      className={cn(
-        "flex size-full flex-col items-center justify-center gap-3 px-4 py-6 text-center",
-        className
-      )}
-      {...props}
-    >
+    <Empty className={cn("gap-3 px-4 py-6", className)} {...props}>
       {children ?? (
-        <>
-          {icon && (
-            <div className="grid size-10 place-items-center rounded-xl border border-[#bfd2ff] bg-[#eef4ff] text-brand-blue">
-              {icon}
-            </div>
+        <EmptyHeader>
+          {icon && <EmptyMedia variant="icon">{icon}</EmptyMedia>}
+          <EmptyTitle className="text-sm">{title}</EmptyTitle>
+          {description && (
+            <EmptyDescription className="text-xs leading-relaxed">
+              {description}
+            </EmptyDescription>
           )}
-          <div className="space-y-1">
-            <h3 className="m-0 text-sm font-semibold text-brand-ink">{title}</h3>
-            {description && (
-              <p className="m-0 text-xs leading-relaxed text-brand-slate">
-                {description}
-              </p>
-            )}
-          </div>
-        </>
+        </EmptyHeader>
       )}
-    </div>
+    </Empty>
   )
 }
 
-export type ConversationScrollButtonProps = ShadcnButtonProps
+export type ConversationScrollButtonProps = ButtonProps
 
 export function ConversationScrollButton({
   className,
@@ -94,7 +89,7 @@ export function ConversationScrollButton({
   if (isAtBottom) return null
 
   return (
-    <ShadcnButton
+    <Button
       variant="outline"
       size="icon-sm"
       aria-label="Scroll to latest message"
@@ -105,8 +100,8 @@ export function ConversationScrollButton({
       )}
       {...props}
     >
-      <ArrowDownIcon className="size-4" aria-hidden="true" />
-    </ShadcnButton>
+      <ArrowDownIcon aria-hidden="true" />
+    </Button>
   )
 }
 
@@ -116,7 +111,7 @@ const getMessageText = (message: UIMessage): string =>
     .map((part) => part.text)
     .join("")
 
-export type ConversationDownloadProps = Omit<ShadcnButtonProps, "onClick"> & {
+export type ConversationDownloadProps = Omit<ButtonProps, "onClick"> & {
   messages: UIMessage[]
   filename?: string
 }
@@ -131,7 +126,8 @@ export function ConversationDownload({
   const handleDownload = useCallback(() => {
     const markdown = messages
       .map((message) => {
-        const label = message.role === "user" ? "Compliance Officer" : "Compliance Assistant"
+        const label =
+          message.role === "user" ? "Compliance Officer" : "Compliance Assistant"
         return `**${label}:**\n\n${getMessageText(message)}`
       })
       .join("\n\n---\n\n")
@@ -149,8 +145,8 @@ export function ConversationDownload({
   if (messages.length === 0) return null
 
   return (
-    <ShadcnButton
-      variant="secondary"
+    <Button
+      variant="outline"
       size="xs"
       onClick={handleDownload}
       aria-label="Download verification transcript"
@@ -159,10 +155,10 @@ export function ConversationDownload({
     >
       {children ?? (
         <>
-          <DownloadIcon className="size-3" aria-hidden="true" />
+          <DownloadIcon aria-hidden="true" />
           <span>Export</span>
         </>
       )}
-    </ShadcnButton>
+    </Button>
   )
 }

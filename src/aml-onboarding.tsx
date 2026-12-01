@@ -78,11 +78,12 @@ import {
   ComplianceAlertsPanel,
   type AckRecord,
 } from "./compliance-alerts-panel"
-import { Alert, AlertDescription } from "./components/ui/alert"
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "./components/ui/alert"
 import { Badge } from "./components/ui/badge"
-import { ShadcnButton } from "./components/ui/button"
+import { Button as CossButton, buttonVariants } from "./components/ui/button"
 import { Card } from "./components/ui/card"
-import { toast } from "./components/ui/toast"
+import { Frame, FramePanel } from "./components/ui/frame"
+import { toastManager } from "./components/ui/toast"
 import { cn } from "./lib/utils"
 
 export type OnboardingType = "individual" | "company-trust" | "sole-trader"
@@ -235,10 +236,9 @@ const INITIAL_CASES: SubmittedCase[] = [
   },
 ]
 
-const PRIMARY_BTN =
-  "inline-flex h-auto cursor-pointer items-center gap-2 rounded-lg border border-brand-blue bg-brand-blue px-4.5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:border-brand-blue-hover hover:bg-brand-blue-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-const SECONDARY_BTN =
-  "inline-flex h-auto cursor-pointer items-center gap-2 rounded-lg border border-brand-input bg-white px-4 py-2 text-[13.5px] font-semibold text-brand-ink transition-all duration-150 hover:bg-muted active:scale-[0.98] disabled:opacity-50"
+const PRIMARY_BTN = buttonVariants({ variant: "default", size: "lg" })
+const SECONDARY_BTN = buttonVariants({ variant: "outline", size: "default" })
+const GHOST_BTN = buttonVariants({ variant: "ghost", size: "default" })
 
 type FieldSource = "agent" | "reviewer"
 
@@ -271,17 +271,17 @@ function DocumentThumbnail({ file }: { file: File }) {
   if (!url) {
     return (
       <div
-        className="grid h-9 w-13 shrink-0 place-items-center rounded-md border border-brand-border bg-muted text-brand-slate"
+        className="grid h-9 w-13 shrink-0 place-items-center rounded-md border bg-muted text-muted-foreground"
         aria-hidden="true"
       >
-        <FileTextIcon className="size-5" />
+        <FileTextIcon className="size-4.5" />
       </div>
     )
   }
 
   return (
     <img
-      className="h-9 w-13 shrink-0 rounded-md border border-brand-border object-cover"
+      className="h-9 w-13 shrink-0 rounded-md border object-cover"
       src={url}
       alt=""
     />
@@ -293,7 +293,8 @@ function SourceBadge({ source }: { source?: FieldSource }) {
   return (
     <Badge
       variant={source === "agent" ? "info" : "success"}
-      className="animate-card-in px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-wider"
+      size="sm"
+      className="animate-card-in font-mono uppercase tracking-wider"
     >
       {source === "agent" ? "Auto-extracted" : "Verified"}
     </Badge>
@@ -386,7 +387,7 @@ function AmlOnboarding({
     if (details.source === "agent") {
       details.cancel()
       onLog(`blocked agent attempt to acknowledge alert: ${alert.title}`)
-      toast.add({
+      toastManager.add({
         title: "Human acknowledgement required",
         description: "Compliance alerts must be reviewed and acknowledged by a person.",
         type: "error",
@@ -469,7 +470,7 @@ function AmlOnboarding({
     setFileError(null)
     onFilesChange([])
     onLog("onboarding draft reset")
-    toast.add({
+    toastManager.add({
       title: "Draft cleared",
       description: "Ready for a new AML onboarding case.",
       type: "info",
@@ -479,7 +480,7 @@ function AmlOnboarding({
   function handleConfirmSubmission() {
     setSubmitAttempted(true)
     if (!draft.fullName.trim() || !draft.documentNumber.trim()) {
-      toast.add({
+      toastManager.add({
         title: "Incomplete onboarding record",
         description: "Full legal name and document number are required before submission.",
         type: "error",
@@ -488,7 +489,7 @@ function AmlOnboarding({
       return
     }
     if (unacknowledgedAlerts.length > 0) {
-      toast.add({
+      toastManager.add({
         title: "Unacknowledged compliance alerts",
         description: `Acknowledge all ${unacknowledgedAlerts.length} active compliance alert${unacknowledgedAlerts.length === 1 ? "" : "s"} before submitting.`,
         type: "error",
@@ -529,7 +530,7 @@ function AmlOnboarding({
     onLog(
       `case submitted: ${submitted.reference} (${submitted.fullName}, ${submitted.acknowledgedAlertsCount} alerts acknowledged)`
     )
-    toast.add({
+    toastManager.add({
       title: `Submitted ${submitted.reference}`,
       description: `${submitted.fullName} queued as ${submitted.status}.`,
       type: "success",
@@ -544,7 +545,7 @@ function AmlOnboarding({
         )
       )
       onLog(`marked ${caseItem.reference} CDD cleared`)
-      toast.add({
+      toastManager.add({
         title: "CDD status updated",
         description: `${caseItem.fullName} marked as Cleared.`,
         type: "success",
@@ -558,7 +559,7 @@ function AmlOnboarding({
         )
       )
       onLog(`escalated ${caseItem.reference} to Enhanced CDD`)
-      toast.add({
+      toastManager.add({
         title: "Escalated to Enhanced CDD",
         description: `${caseItem.fullName} requires senior compliance sign-off.`,
         type: "warning",
@@ -570,7 +571,7 @@ function AmlOnboarding({
         )
       )
       onLog(`requested additional documents for ${caseItem.reference}`)
-      toast.add({
+      toastManager.add({
         title: "Additional documents requested",
         description: `Outbound client upload link prepared for ${caseItem.fullName}.`,
         type: "info",
@@ -582,48 +583,42 @@ function AmlOnboarding({
     <Card className="p-6.5">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="mb-1 inline-block font-mono text-[11.5px] font-medium uppercase tracking-[0.12em] text-brand-blue-hover">
+          <span className="mb-1 inline-block font-mono text-[11.5px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
             Case {caseReference}
           </span>
-          <h1 className="m-0 text-2xl font-bold text-brand-ink">
+          <h1 className="m-0 text-2xl font-semibold text-foreground">
             AML Document OCR &amp; Onboarding
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {unacknowledgedAlerts.length > 0 &&
             (renderAlertsInSidebar && onOpenAlertsSidebar ? (
-              <ShadcnButton
-                variant="destructive"
+              <CossButton
+                variant="destructive-outline"
                 size="xs"
                 onClick={onOpenAlertsSidebar}
-                className="h-auto rounded-full px-2.5 py-1 text-xs"
               >
-                <ShieldAlertIcon className="size-3.5" aria-hidden="true" />
+                <ShieldAlertIcon aria-hidden="true" />
                 {unacknowledgedAlerts.length} alert
                 {unacknowledgedAlerts.length === 1 ? "" : "s"} to acknowledge
-              </ShadcnButton>
+              </CossButton>
             ) : (
-              <Badge variant="destructive" className="py-1 [&>svg]:size-3.5">
+              <Badge variant="error">
                 <ShieldAlertIcon aria-hidden="true" />
                 {unacknowledgedAlerts.length} alert
                 {unacknowledgedAlerts.length === 1 ? "" : "s"} to acknowledge
               </Badge>
             ))}
           {agentFilledCount > 0 && (
-            <Badge variant="info" className="animate-card-in py-1 [&>svg]:size-3.5">
+            <Badge variant="info" className="animate-card-in">
               <SparklesIcon aria-hidden="true" />
               {agentFilledCount} fields extracted
             </Badge>
           )}
           <Badge
             variant={
-              readiness === 100 && unacknowledgedAlerts.length === 0 ? "success" : "secondary"
+              readiness === 100 && unacknowledgedAlerts.length === 0 ? "success" : "outline"
             }
-            className={cn(
-              "py-1",
-              !(readiness === 100 && unacknowledgedAlerts.length === 0) &&
-                "border-[#c3ddf0] bg-[#e6f2fa] text-[#1e3a5f]"
-            )}
           >
             {readiness === 100 && unacknowledgedAlerts.length === 0
               ? "Ready for submission"
@@ -640,152 +635,157 @@ function AmlOnboarding({
 
         <TabsPanel value="onboarding" className="pt-5.5">
           <div className="flex flex-col gap-6">
-            <div
-              className={cn(
-                "relative flex flex-col gap-4 overflow-hidden rounded-xl border border-brand-border bg-brand-surface p-5",
-                isScanning && "scanner-scanning"
-              )}
-            >
-              <div>
-                <h2 className="m-0 mb-1 text-[17px] font-bold text-brand-ink">
-                  1. Upload Identity &amp; Address Documents
-                </h2>
-                <p className="m-0 text-sm leading-relaxed text-brand-slate">
-                  Upload passports, driver licences, or proof of address documents. Document
-                  details are automatically extracted into the verification form below.
-                </p>
-              </div>
-
-              <Field invalid={fileError ? true : undefined}>
-                <FieldLabel>Scanned documents</FieldLabel>
-                <FileInput
-                  multiple
-                  maxFiles={4}
-                  maxSize={12_000_000}
-                  accept={["image/*", ".pdf", ".txt"]}
-                  value={files}
-                  onValueChange={(next, details) => {
-                    onFilesChange(next)
-                    setFileError(null)
-                    onLog(
-                      `documents → ${next.length} file${next.length === 1 ? "" : "s"} (${details.reason})`
-                    )
-                  }}
-                  onReject={(rejected) => {
-                    const first = rejected[0]
-                    setFileError(
-                      `Could not attach ${first.file.name}: ${first.reasons.join(", ")}.`
-                    )
-                  }}
-                >
-                  <FileInputDropzone className="flex w-full max-w-none flex-row flex-wrap items-center justify-between gap-4 rounded-xl border-[1.5px] border-dashed border-brand-input bg-white px-4.5 py-4 text-left transition-colors data-dragging:border-brand-blue data-dragging:bg-[#eef4ff] data-drag-reject:border-destructive data-drag-reject:bg-red-50">
-                    <div
-                      className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e8efff] text-brand-blue-hover"
-                      aria-hidden="true"
-                    >
-                      <UploadCloudIcon className="size-5.5" />
-                    </div>
-                    <div className="flex min-w-48 flex-1 flex-col gap-0.5">
-                      <strong className="text-[14.5px] font-semibold text-brand-ink">
-                        Drop or paste KYC documents here
-                      </strong>
-                      <span className="text-xs text-brand-slate">
-                        PNG, JPG, WebP, PDF or text · up to 4 documents (12 MB each)
-                      </span>
-                    </div>
-                    <FileInputTrigger className={SECONDARY_BTN}>
-                      Browse documents
-                    </FileInputTrigger>
-                  </FileInputDropzone>
-
-                  {files.length > 0 && (
-                    <FileInputList
-                      aria-label="Uploaded scans"
-                      className="mt-3 grid w-full max-w-none grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2.5"
-                    >
-                      <FileInputItem className="animate-card-in flex items-center gap-2.5 rounded-lg border border-brand-border bg-white px-2.5 py-2 transition-colors hover:border-[#bfd2ff]">
-                        {({ file }) => (
-                          <>
-                            <DocumentThumbnail file={file} />
-                            <div className="flex min-w-0 flex-1 flex-col">
-                              <span className="truncate text-[13px] font-semibold text-brand-ink">
-                                {file.name}
-                              </span>
-                              <span className="font-mono text-[11.5px] text-brand-slate">
-                                {formatFileSize(file.size)}
-                              </span>
-                            </div>
-                            <FileInputItemRemove className="grid size-7 place-items-center rounded-md p-0">
-                              <XIcon className="size-4" aria-hidden="true" />
-                            </FileInputItemRemove>
-                          </>
-                        )}
-                      </FileInputItem>
-                    </FileInputList>
-                  )}
-                </FileInput>
-                {fileError && <FieldError match>{fileError}</FieldError>}
-              </Field>
-
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                <Button
-                  data-variant="solid"
-                  className={PRIMARY_BTN}
-                  disabled={isScanning}
-                  onClick={handleScanClick}
-                  pendingAnnouncement="Extracting document details"
-                >
-                  <ScanLineIcon className="size-4" aria-hidden="true" />
-                  {isScanning ? "Extracting document details…" : "Extract document details"}
-                </Button>
-                <span className="text-xs text-brand-slate">
-                  Extracted fields require compliance officer review prior to submission.
-                </span>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-brand-border bg-brand-surface px-4 py-3.5">
-              <Progress value={readiness} className="flex w-full min-w-0 flex-col gap-2">
-                <div className="flex items-center justify-between gap-2">
-                  <ProgressLabel className="text-[13px] font-semibold text-brand-ink">
-                    Onboarding readiness
-                  </ProgressLabel>
-                  <ProgressValue className="font-mono text-xs font-semibold text-brand-blue-hover" />
+            <Frame>
+              <FramePanel
+                className={cn(
+                  "relative flex flex-col gap-4 overflow-hidden",
+                  isScanning && "scanner-scanning"
+                )}
+              >
+                <div>
+                  <h2 className="m-0 mb-1 text-base font-semibold text-foreground">
+                    1. Upload Identity &amp; Address Documents
+                  </h2>
+                  <p className="m-0 text-sm leading-relaxed text-muted-foreground">
+                    Upload passports, driver licences, or proof of address documents. Document
+                    details are automatically extracted into the verification form below.
+                  </p>
                 </div>
-                <ProgressTrack className="h-2 rounded-full bg-[#dce5f0]">
-                  <ProgressIndicator className="rounded-full bg-brand-blue in-data-complete:bg-brand-green" />
-                </ProgressTrack>
-              </Progress>
-            </div>
+
+                <Field invalid={fileError ? true : undefined}>
+                  <FieldLabel>Scanned documents</FieldLabel>
+                  <FileInput
+                    multiple
+                    maxFiles={4}
+                    maxSize={12_000_000}
+                    accept={["image/*", ".pdf", ".txt"]}
+                    value={files}
+                    onValueChange={(next, details) => {
+                      onFilesChange(next)
+                      setFileError(null)
+                      onLog(
+                        `documents → ${next.length} file${next.length === 1 ? "" : "s"} (${details.reason})`
+                      )
+                    }}
+                    onReject={(rejected) => {
+                      const first = rejected[0]
+                      setFileError(
+                        `Could not attach ${first.file.name}: ${first.reasons.join(", ")}.`
+                      )
+                    }}
+                  >
+                    <FileInputDropzone className="flex w-full max-w-none flex-row flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-input bg-muted/32 px-4.5 py-4 text-left transition-colors data-dragging:border-info data-dragging:bg-info/4 data-drag-reject:border-destructive data-drag-reject:bg-destructive/4">
+                      <div
+                        className="grid size-10 shrink-0 place-items-center rounded-lg border bg-card text-foreground shadow-xs/5"
+                        aria-hidden="true"
+                      >
+                        <UploadCloudIcon className="size-5 opacity-80" />
+                      </div>
+                      <div className="flex min-w-48 flex-1 flex-col gap-0.5">
+                        <strong className="text-sm font-medium text-foreground">
+                          Drop or paste KYC documents here
+                        </strong>
+                        <span className="text-xs text-muted-foreground">
+                          PNG, JPG, WebP, PDF or text · up to 4 documents (12 MB each)
+                        </span>
+                      </div>
+                      <FileInputTrigger className={SECONDARY_BTN}>
+                        Browse documents
+                      </FileInputTrigger>
+                    </FileInputDropzone>
+
+                    {files.length > 0 && (
+                      <FileInputList
+                        aria-label="Uploaded scans"
+                        className="mt-3 grid w-full max-w-none grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2.5"
+                      >
+                        <FileInputItem className="animate-card-in flex items-center gap-2.5 rounded-xl border bg-card px-2.5 py-2 shadow-xs/5 transition-colors hover:bg-accent/40">
+                          {({ file }) => (
+                            <>
+                              <DocumentThumbnail file={file} />
+                              <div className="flex min-w-0 flex-1 flex-col">
+                                <span className="truncate text-[13px] font-medium text-foreground">
+                                  {file.name}
+                                </span>
+                                <span className="font-mono text-[11px] text-muted-foreground">
+                                  {formatFileSize(file.size)}
+                                </span>
+                              </div>
+                              <FileInputItemRemove className="grid size-7 place-items-center rounded-md p-0">
+                                <XIcon className="size-4" aria-hidden="true" />
+                              </FileInputItemRemove>
+                            </>
+                          )}
+                        </FileInputItem>
+                      </FileInputList>
+                    )}
+                  </FileInput>
+                  {fileError && <FieldError match>{fileError}</FieldError>}
+                </Field>
+
+                <div className="flex flex-wrap items-center gap-3.5 pt-1">
+                  <Button
+                    data-variant="solid"
+                    className={PRIMARY_BTN}
+                    disabled={isScanning}
+                    onClick={handleScanClick}
+                    pendingAnnouncement="Extracting document details"
+                  >
+                    <ScanLineIcon className="size-4" aria-hidden="true" />
+                    {isScanning ? "Extracting document details…" : "Extract document details"}
+                  </Button>
+                  <span className="text-xs text-muted-foreground">
+                    Extracted fields require compliance officer review prior to submission.
+                  </span>
+                </div>
+              </FramePanel>
+            </Frame>
+
+            <Frame>
+              <FramePanel className="px-4 py-3.5">
+                <Progress value={readiness} className="flex w-full min-w-0 flex-col gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <ProgressLabel className="text-xs font-medium text-foreground">
+                      Onboarding readiness
+                    </ProgressLabel>
+                    <ProgressValue className="font-mono text-xs font-medium text-muted-foreground" />
+                  </div>
+                  <ProgressTrack className="h-2 rounded-full bg-muted">
+                    <ProgressIndicator className="rounded-full bg-primary in-data-complete:bg-success" />
+                  </ProgressTrack>
+                </Progress>
+              </FramePanel>
+            </Frame>
 
             {activeAlerts.length > 0 &&
               (renderAlertsInSidebar ? (
-                <Alert
-                  variant={unacknowledgedAlerts.length === 0 ? "success" : "warning"}
-                  className="flex-wrap items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-2.5">
-                    {unacknowledgedAlerts.length === 0 ? (
-                      <CheckCircle2Icon className="size-4.5 shrink-0 text-green-700" aria-hidden="true" />
-                    ) : (
-                      <ShieldAlertIcon className="size-4.5 shrink-0 text-orange-700" aria-hidden="true" />
-                    )}
-                    <AlertDescription className="text-sm font-medium">
-                      {unacknowledgedAlerts.length === 0
-                        ? `All ${activeAlerts.length} compliance alerts acknowledged.`
-                        : `${unacknowledgedAlerts.length} of ${activeAlerts.length} compliance alerts require acknowledgement in the Alerts sidebar.`}
-                    </AlertDescription>
-                  </div>
+                <Alert variant={unacknowledgedAlerts.length === 0 ? "success" : "warning"}>
+                  {unacknowledgedAlerts.length === 0 ? (
+                    <CheckCircle2Icon aria-hidden="true" />
+                  ) : (
+                    <ShieldAlertIcon aria-hidden="true" />
+                  )}
+                  <AlertTitle>
+                    {unacknowledgedAlerts.length === 0
+                      ? "Compliance alerts cleared"
+                      : `${unacknowledgedAlerts.length} of ${activeAlerts.length} compliance alerts require acknowledgement`}
+                  </AlertTitle>
+                  <AlertDescription>
+                    {unacknowledgedAlerts.length === 0
+                      ? `All ${activeAlerts.length} compliance alerts have been reviewed and acknowledged.`
+                      : "Review and acknowledge each flagged item in the Alerts sidebar before submitting."}
+                  </AlertDescription>
                   {onOpenAlertsSidebar && (
-                    <ShadcnButton
-                      variant="outline"
-                      size="sm"
-                      onClick={onOpenAlertsSidebar}
-                      className="gap-1.5"
-                    >
-                      <span>Review alerts</span>
-                      <ArrowRightIcon className="size-3.5" aria-hidden="true" />
-                    </ShadcnButton>
+                    <AlertAction>
+                      <CossButton
+                        variant="outline"
+                        size="xs"
+                        onClick={onOpenAlertsSidebar}
+                      >
+                        <span>Review alerts</span>
+                        <ArrowRightIcon aria-hidden="true" />
+                      </CossButton>
+                    </AlertAction>
                   )}
                 </Alert>
               ) : (
@@ -802,8 +802,8 @@ function AmlOnboarding({
                 event.preventDefault()
               }}
             >
-              <div className="border-t border-brand-border pt-5">
-                <h2 className="m-0 mb-3.5 text-[17px] font-bold text-brand-ink">
+              <div className="border-t pt-5">
+                <h2 className="m-0 mb-3.5 text-base font-semibold text-foreground">
                   2. Entity &amp; Personal Identity
                 </h2>
 
@@ -825,17 +825,17 @@ function AmlOnboarding({
                     >
                       {ONBOARDING_TYPES.map((option) => (
                         <Field
-                          className="flex cursor-pointer flex-row items-start gap-2.5 rounded-lg border border-brand-input bg-white px-3.5 py-3 has-data-checked:border-brand-blue has-data-checked:bg-[#eef4ff] has-data-checked:shadow-[inset_0_0_0_1px_#3366ff]"
+                          className="flex cursor-pointer flex-row items-start gap-2.5 rounded-xl border border-input bg-card px-3.5 py-3 shadow-xs/5 transition-colors hover:bg-accent/40 has-data-checked:border-primary has-data-checked:bg-accent/60"
                           key={option.value}
                         >
                           <Radio value={option.value}>
                             <RadioIndicator />
                           </Radio>
                           <div className="flex flex-col gap-0.5">
-                            <FieldLabel className="cursor-pointer text-[13.5px] font-bold text-brand-ink">
+                            <FieldLabel className="cursor-pointer text-sm font-medium text-foreground">
                               {option.label}
                             </FieldLabel>
-                            <FieldDescription className="m-0 text-xs text-brand-slate">
+                            <FieldDescription className="m-0 text-xs text-muted-foreground">
                               {option.detail}
                             </FieldDescription>
                           </div>
@@ -930,8 +930,8 @@ function AmlOnboarding({
                 </div>
               </div>
 
-              <div className="border-t border-brand-border pt-5">
-                <h2 className="m-0 mb-3.5 text-[17px] font-bold text-brand-ink">
+              <div className="border-t pt-5">
+                <h2 className="m-0 mb-3.5 text-base font-semibold text-foreground">
                   3. Identity Document &amp; Proof of Address
                 </h2>
 
@@ -1114,8 +1114,8 @@ function AmlOnboarding({
                 </div>
               </div>
 
-              <div className="border-t border-brand-border pt-5">
-                <h2 className="m-0 mb-3.5 text-[17px] font-bold text-brand-ink">
+              <div className="border-t pt-5">
+                <h2 className="m-0 mb-3.5 text-base font-semibold text-foreground">
                   4. AML Risk Assessment &amp; Compliance Review
                 </h2>
 
@@ -1188,13 +1188,13 @@ function AmlOnboarding({
                     </Field>
                   </div>
 
-                  <Field className="flex-row items-center justify-between gap-4 rounded-lg border border-brand-border bg-brand-surface px-4 py-3.5">
+                  <Field className="flex-row items-center justify-between gap-4 rounded-xl border bg-muted/40 px-4 py-3.5">
                     <div className="flex flex-col gap-1">
                       <div className="flex items-center justify-between gap-2">
                         <FieldLabel>PEP or sanctions flag</FieldLabel>
                         <SourceBadge source={sources.pepFlag} />
                       </div>
-                      <FieldDescription className="m-0 text-xs text-brand-slate">
+                      <FieldDescription className="m-0 text-xs text-muted-foreground">
                         Enable if Politically Exposed Person (PEP), adverse media, or sanctions
                         screening hit requires Enhanced CDD.
                       </FieldDescription>
@@ -1228,89 +1228,86 @@ function AmlOnboarding({
                 </div>
               </div>
 
-              <div className="flex flex-col gap-4 rounded-xl border-[1.5px] border-[#c7d6eb] bg-brand-page p-5">
-                <div className="flex items-start gap-2.5 text-brand-blue-hover">
-                  <ShieldCheckIcon className="mt-0.5 size-4.5 shrink-0" aria-hidden="true" />
-                  <div>
-                    <h3 className="m-0 mb-0.5 text-[15.5px] font-bold text-brand-ink">
-                      Compliance Officer Pre-Submission Check
-                    </h3>
-                    <p className="m-0 text-sm leading-relaxed text-brand-slate">
-                      Verify OCR-populated fields against the original scanned document before
-                      submitting the case.
-                    </p>
+              <Frame>
+                <FramePanel className="flex flex-col gap-4">
+                  <div className="flex items-start gap-2.5 text-foreground">
+                    <ShieldCheckIcon className="mt-0.5 size-4.5 shrink-0 opacity-80" aria-hidden="true" />
+                    <div>
+                      <h3 className="m-0 mb-0.5 text-sm font-semibold text-foreground">
+                        Compliance Officer Pre-Submission Check
+                      </h3>
+                      <p className="m-0 text-sm leading-relaxed text-muted-foreground">
+                        Verify OCR-populated fields against the original scanned document before
+                        submitting the case.
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex flex-col gap-2.5">
-                  <Field className="flex-row items-center gap-2.5">
-                    <Checkbox
-                      name="verifiedIdentity"
-                      checked={draft.verifiedIdentity}
-                      onCheckedChange={(next, details) => {
-                        if (details.source === "agent") {
-                          details.cancel()
-                          onLog("blocked agent attempt to check identity verification sign-off")
-                          toast.add({
-                            title: "Human sign-off required",
-                            description: "Reviewer verification checks must be ticked by a person.",
-                            type: "error",
-                          })
-                          return
-                        }
-                        updateField("verifiedIdentity", next === true, details.source)
-                      }}
-                    >
-                      <CheckboxIndicator>
-                        <CheckIcon className="size-3.5" aria-hidden="true" />
-                      </CheckboxIndicator>
-                    </Checkbox>
-                    <FieldLabel className="cursor-pointer font-medium text-brand-ink">
-                      Confirm identity matches scanned document
-                    </FieldLabel>
-                  </Field>
+                  <div className="flex flex-col gap-2.5">
+                    <Field className="flex-row items-center gap-2.5">
+                      <Checkbox
+                        name="verifiedIdentity"
+                        checked={draft.verifiedIdentity}
+                        onCheckedChange={(next, details) => {
+                          if (details.source === "agent") {
+                            details.cancel()
+                            onLog("blocked agent attempt to check identity verification sign-off")
+                            toastManager.add({
+                              title: "Human sign-off required",
+                              description: "Reviewer verification checks must be ticked by a person.",
+                              type: "error",
+                            })
+                            return
+                          }
+                          updateField("verifiedIdentity", next === true, details.source)
+                        }}
+                      >
+                        <CheckboxIndicator>
+                          <CheckIcon className="size-3.5" aria-hidden="true" />
+                        </CheckboxIndicator>
+                      </Checkbox>
+                      <FieldLabel className="cursor-pointer font-medium text-foreground">
+                        Confirm identity matches scanned document
+                      </FieldLabel>
+                    </Field>
 
-                  <Field className="flex-row items-center gap-2.5">
-                    <Checkbox
-                      name="verifiedAddress"
-                      checked={draft.verifiedAddress}
-                      onCheckedChange={(next, details) => {
-                        if (details.source === "agent") {
-                          details.cancel()
-                          onLog("blocked agent attempt to check address verification sign-off")
-                          toast.add({
-                            title: "Human sign-off required",
-                            description: "Reviewer verification checks must be ticked by a person.",
-                            type: "error",
-                          })
-                          return
-                        }
-                        updateField("verifiedAddress", next === true, details.source)
-                      }}
-                    >
-                      <CheckboxIndicator>
-                        <CheckIcon className="size-3.5" aria-hidden="true" />
-                      </CheckboxIndicator>
-                    </Checkbox>
-                    <FieldLabel className="cursor-pointer font-medium text-brand-ink">
-                      Confirm address and expiry verified
-                    </FieldLabel>
-                  </Field>
-                </div>
+                    <Field className="flex-row items-center gap-2.5">
+                      <Checkbox
+                        name="verifiedAddress"
+                        checked={draft.verifiedAddress}
+                        onCheckedChange={(next, details) => {
+                          if (details.source === "agent") {
+                            details.cancel()
+                            onLog("blocked agent attempt to check address verification sign-off")
+                            toastManager.add({
+                              title: "Human sign-off required",
+                              description: "Reviewer verification checks must be ticked by a person.",
+                              type: "error",
+                            })
+                            return
+                          }
+                          updateField("verifiedAddress", next === true, details.source)
+                        }}
+                      >
+                        <CheckboxIndicator>
+                          <CheckIcon className="size-3.5" aria-hidden="true" />
+                        </CheckboxIndicator>
+                      </Checkbox>
+                      <FieldLabel className="cursor-pointer font-medium text-foreground">
+                        Confirm address and expiry verified
+                      </FieldLabel>
+                    </Field>
+                  </div>
 
-                {missingRequired.length > 0 && (
-                  <Alert
-                    variant="warning"
-                    role="status"
-                    className="rounded-lg border-orange-200 bg-orange-50 px-3.5 py-2.5 text-orange-800"
-                  >
-                    <AlertTriangleIcon aria-hidden="true" />
-                    <AlertDescription className="font-medium">
-                      Remaining before sign-off: {missingRequired.join(", ")}.
-                    </AlertDescription>
-                  </Alert>
-                )}
-              </div>
+                  {missingRequired.length > 0 && (
+                    <Alert variant="warning" role="status">
+                      <AlertTriangleIcon aria-hidden="true" />
+                      <AlertTitle>Remaining before sign-off</AlertTitle>
+                      <AlertDescription>{missingRequired.join(", ")}.</AlertDescription>
+                    </Alert>
+                  )}
+                </FramePanel>
+              </Frame>
             </form>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -1329,7 +1326,7 @@ function AmlOnboarding({
                   Review and submit case
                 </AlertDialogTrigger>
                 <AlertDialogBackdrop />
-                <AlertDialogContent className="flex w-[min(30rem,calc(100vw-2rem))] max-w-120 flex-col gap-4 rounded-2xl bg-white p-6 text-brand-ink">
+                <AlertDialogContent className="flex w-[min(30rem,calc(100vw-2rem))] max-w-120 flex-col gap-4 rounded-2xl border bg-popover p-6 text-popover-foreground shadow-lg">
                   <AlertDialogTitle>Confirm AML onboarding submission</AlertDialogTitle>
                   <AlertDialogDescription>
                     Submitting case <strong>{caseReference}</strong> for{" "}
@@ -1337,52 +1334,52 @@ function AmlOnboarding({
                     {draft.documentNumber.trim() || "No document number"}).
                   </AlertDialogDescription>
 
-                  <dl className="m-0 grid grid-cols-2 gap-3 rounded-xl border border-brand-border bg-brand-page p-3.5">
+                  <dl className="m-0 grid grid-cols-2 gap-3 rounded-xl border bg-muted/40 p-3.5">
                     <div>
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-brand-slate">
+                      <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                         Risk rating
                       </dt>
-                      <dd className="m-0 mt-0.5 text-[13.5px] font-semibold text-brand-ink">
+                      <dd className="m-0 mt-0.5 text-sm font-medium text-foreground">
                         {RISK_RATINGS.find((r) => r.value === draft.riskRating)?.label ?? "Unset"}
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-brand-slate">
+                      <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                         PEP / Sanctions
                       </dt>
-                      <dd className="m-0 mt-0.5 text-[13.5px] font-semibold text-brand-ink">
+                      <dd className="m-0 mt-0.5 text-sm font-medium text-foreground">
                         {draft.pepFlag ? "Flagged" : "Clear"}
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-brand-slate">
+                      <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                         Compliance alerts
                       </dt>
-                      <dd className="m-0 mt-0.5 text-[13.5px] font-semibold text-brand-ink">
+                      <dd className="m-0 mt-0.5 text-sm font-medium text-foreground">
                         {activeAlerts.length === 0
                           ? "None raised"
                           : `${acknowledgedCount} / ${activeAlerts.length} acknowledged`}
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-brand-slate">
+                      <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                         Extracted fields
                       </dt>
-                      <dd className="m-0 mt-0.5 text-[13.5px] font-semibold text-brand-ink">
+                      <dd className="m-0 mt-0.5 text-sm font-medium text-foreground">
                         {agentFilledCount}
                       </dd>
                     </div>
                   </dl>
 
                   {unacknowledgedAlerts.length > 0 && (
-                    <Alert variant="destructive" className="rounded-lg px-3.5 py-3">
+                    <Alert variant="error">
                       <AlertOctagonIcon aria-hidden="true" />
-                      <AlertDescription className="leading-snug">
-                        <strong>
-                          Submission blocked — {unacknowledgedAlerts.length} unacknowledged alert
-                          {unacknowledgedAlerts.length === 1 ? "" : "s"}:
-                        </strong>
-                        <ul className="m-0 mt-1.5 list-disc pl-4.5">
+                      <AlertTitle>
+                        Submission blocked — {unacknowledgedAlerts.length} unacknowledged alert
+                        {unacknowledgedAlerts.length === 1 ? "" : "s"}
+                      </AlertTitle>
+                      <AlertDescription>
+                        <ul className="m-0 list-disc ps-4">
                           {unacknowledgedAlerts.map((alert) => (
                             <li key={alert.id}>{alert.title}</li>
                           ))}
@@ -1391,8 +1388,8 @@ function AmlOnboarding({
                     </Alert>
                   )}
 
-                  <div className="flex justify-end gap-2.5">
-                    <AlertDialogClose className={SECONDARY_BTN}>Back to editor</AlertDialogClose>
+                  <div className="flex justify-end gap-2">
+                    <AlertDialogClose className={GHOST_BTN}>Back to editor</AlertDialogClose>
                     <AlertDialogClose
                       value="confirm"
                       data-variant="solid"
@@ -1411,63 +1408,65 @@ function AmlOnboarding({
 
         <TabsPanel value="cases" className="pt-5.5">
           <div className="flex flex-col gap-4">
-            <p className="m-0 text-sm text-brand-slate">
+            <p className="m-0 text-sm text-muted-foreground">
               {cases.length} compliance case{cases.length === 1 ? "" : "s"} in registry.
             </p>
-            <ul className="m-0 flex list-none flex-col gap-3 p-0">
-              {cases.map((item) => (
-                <li key={item.id}>
-                  <Card className="rounded-xl px-4.5 py-4 shadow-none">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-semibold text-brand-blue-hover">
-                            {item.reference}
-                          </span>
-                          <Badge
-                            variant={
-                              item.status === "Cleared"
-                                ? "success"
-                                : item.status === "Pending Enhanced CDD"
-                                  ? "destructive"
-                                  : "info"
-                            }
-                            className="border-transparent text-[11.5px]"
-                          >
-                            {item.status === "Cleared" && (
-                              <CheckCircle2Icon aria-hidden="true" />
-                            )}
-                            {item.status}
-                          </Badge>
+            <Frame>
+              <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                {cases.map((item) => (
+                  <li key={item.id}>
+                    <FramePanel className="px-4.5 py-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs font-medium text-muted-foreground">
+                              {item.reference}
+                            </span>
+                            <Badge
+                              variant={
+                                item.status === "Cleared"
+                                  ? "success"
+                                  : item.status === "Pending Enhanced CDD"
+                                    ? "error"
+                                    : "info"
+                              }
+                              size="sm"
+                            >
+                              {item.status === "Cleared" && (
+                                <CheckCircle2Icon aria-hidden="true" />
+                              )}
+                              {item.status}
+                            </Badge>
+                          </div>
+                          <h3 className="m-0 mt-1 mb-0.5 text-base font-semibold text-foreground">
+                            {item.fullName}
+                          </h3>
+                          <p className="m-0 text-sm text-muted-foreground">
+                            {item.documentSummary} · {item.submittedAt} · {item.agentFilledCount}{" "}
+                            extracted fields · {item.acknowledgedAlertsCount} alert
+                            {item.acknowledgedAlertsCount === 1 ? "" : "s"} acknowledged
+                          </p>
                         </div>
-                        <h3 className="m-0 mt-1 mb-0.5 text-base font-bold text-brand-ink">
-                          {item.fullName}
-                        </h3>
-                        <p className="m-0 text-sm text-brand-slate">
-                          {item.documentSummary} · {item.submittedAt} · {item.agentFilledCount}{" "}
-                          extracted fields · {item.acknowledgedAlertsCount} alert
-                          {item.acknowledgedAlertsCount === 1 ? "" : "s"} acknowledged
-                        </p>
-                      </div>
 
-                      <Menu onAction={(action) => handleCaseAction(item, action)}>
-                        <MenuTrigger
-                          className="grid size-8.5 place-items-center p-0"
-                          aria-label={`Case actions for ${item.fullName}`}
-                        >
-                          <EllipsisIcon className="size-4" aria-hidden="true" />
-                        </MenuTrigger>
-                        <MenuContent align="end">
-                          <MenuItem value="clear">Mark CDD cleared</MenuItem>
-                          <MenuItem value="escalate">Escalate to Enhanced CDD</MenuItem>
-                          <MenuItem value="request-docs">Request additional documents</MenuItem>
-                        </MenuContent>
-                      </Menu>
-                    </div>
-                  </Card>
-                </li>
-              ))}
-            </ul>
+                        <Menu onAction={(action) => handleCaseAction(item, action)}>
+                          <MenuTrigger
+                            className="grid size-8 place-items-center p-0"
+                            aria-label={`Case actions for ${item.fullName}`}
+                          >
+                            <EllipsisIcon className="size-4" aria-hidden="true" />
+                          </MenuTrigger>
+                          <MenuContent align="end">
+                            <MenuItem value="clear">Mark CDD cleared</MenuItem>
+                            <MenuItem value="escalate">Escalate to Enhanced CDD</MenuItem>
+                            <MenuItem value="request-docs">Request additional documents</MenuItem>
+                          </MenuContent>
+                        </Menu>
+                      </div>
+                    </FramePanel>
+                  </li>
+                ))}
+              </ul>
+            </Frame>
           </div>
         </TabsPanel>
       </Tabs>

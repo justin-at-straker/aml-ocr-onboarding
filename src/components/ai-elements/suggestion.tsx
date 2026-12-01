@@ -23,7 +23,7 @@ export function Suggestion({
     <button
       type="button"
       className={cn(
-        "cursor-pointer rounded-xl border border-brand-border bg-brand-surface px-3 py-2.5 text-left text-[13px] leading-snug text-brand-ink transition-colors hover:border-[#9fb7f5] hover:bg-[#eef4ff] hover:text-[#1b3ea8]",
+        "cursor-pointer rounded-xl border bg-card bg-clip-padding px-3 py-2.5 text-left text-[13px] leading-snug text-card-foreground shadow-xs/5 transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none",
         className
       )}
       onClick={() => onClick?.(suggestion)}

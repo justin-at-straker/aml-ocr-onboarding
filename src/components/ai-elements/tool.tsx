@@ -15,6 +15,7 @@ import {
 import type { ComponentProps, ReactNode } from "react"
 import { isValidElement } from "react"
 import { cn } from "../../lib/utils"
+import { Alert, AlertDescription } from "../ui/alert"
 import { Badge, type BadgeProps } from "../ui/badge"
 import { CodeBlock } from "./code-block"
 
@@ -24,7 +25,7 @@ export function Tool({ className, ...props }: ToolProps) {
   return (
     <Collapsible
       className={cn(
-        "group w-full overflow-hidden rounded-xl border border-brand-border bg-white",
+        "group w-full overflow-hidden rounded-xl border bg-card shadow-xs/5",
         className
       )}
       {...props}
@@ -63,36 +64,33 @@ const statusVariants: Record<string, BadgeProps["variant"]> = {
   "input-streaming": "secondary",
   "output-available": "success",
   "output-denied": "warning",
-  "output-error": "destructive",
+  "output-error": "error",
 }
 
 function getStatusIcon(status: string): ReactNode {
   switch (status) {
     case "approval-requested":
-      return <ClockIcon className="size-3.5" aria-hidden="true" />
+      return <ClockIcon aria-hidden="true" />
     case "approval-responded":
-      return <CheckCircleIcon className="size-3.5" aria-hidden="true" />
+      return <CheckCircleIcon aria-hidden="true" />
     case "input-available":
-      return <ClockIcon className="size-3.5 animate-pulse" aria-hidden="true" />
+      return <ClockIcon className="animate-pulse" aria-hidden="true" />
     case "input-streaming":
-      return <CircleIcon className="size-3.5" aria-hidden="true" />
+      return <CircleIcon aria-hidden="true" />
     case "output-available":
-      return <CheckCircleIcon className="size-3.5" aria-hidden="true" />
+      return <CheckCircleIcon aria-hidden="true" />
     case "output-denied":
     case "output-error":
-      return <XCircleIcon className="size-3.5" aria-hidden="true" />
+      return <XCircleIcon aria-hidden="true" />
     default:
-      return <CircleIcon className="size-3.5" aria-hidden="true" />
+      return <CircleIcon aria-hidden="true" />
   }
 }
 
 export function getStatusBadge(status: ToolPart["state"]) {
   const label = statusLabels[status] ?? status
   return (
-    <Badge
-      variant={statusVariants[status] ?? "secondary"}
-      className="px-2 py-0.5 text-[11px]"
-    >
+    <Badge variant={statusVariants[status] ?? "secondary"} size="sm">
       {getStatusIcon(status)}
       <span>{label}</span>
     </Badge>
@@ -114,18 +112,18 @@ export function ToolHeader({
     <CollapsibleTrigger
       data-no-default-chevron
       className={cn(
-        "flex h-auto w-full cursor-pointer items-center justify-between gap-2.5 rounded-none border-none bg-brand-surface px-3 py-2.5 text-left text-brand-ink transition-colors hover:bg-[#eef4ff]",
+        "flex h-auto w-full cursor-pointer items-center justify-between gap-2.5 rounded-none border-none bg-muted/50 px-3 py-2.5 text-left text-foreground transition-colors hover:bg-accent",
         className
       )}
       {...props}
     >
       <span className="flex min-w-0 flex-wrap items-center gap-2">
-        <WrenchIcon className="size-3.5 shrink-0 text-brand-slate" aria-hidden="true" />
-        <span className="text-xs font-semibold text-brand-ink">{title ?? derivedName}</span>
+        <WrenchIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span className="text-xs font-medium text-foreground">{title ?? derivedName}</span>
         {getStatusBadge(state)}
       </span>
       <ChevronDownIcon
-        className="size-4 shrink-0 text-brand-slate transition-transform duration-200 group-data-open:rotate-180"
+        className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-open:rotate-180"
         aria-hidden="true"
       />
     </CollapsibleTrigger>
@@ -137,10 +135,7 @@ export type ToolContentProps = ComponentProps<typeof CollapsiblePanel>
 export function ToolContent({ className, ...props }: ToolContentProps) {
   return (
     <CollapsiblePanel
-      className={cn(
-        "flex flex-col gap-3 border-t border-brand-border bg-white p-3",
-        className
-      )}
+      className={cn("flex flex-col gap-3 border-t bg-card p-3", className)}
       {...props}
     />
   )
@@ -153,7 +148,7 @@ export type ToolInputProps = ComponentProps<"div"> & {
 export function ToolInput({ className, input, ...props }: ToolInputProps) {
   return (
     <div className={cn("flex flex-col gap-1.5 overflow-hidden", className)} {...props}>
-      <h4 className="m-0 font-mono text-[11px] font-semibold uppercase tracking-wider text-brand-slate">
+      <h4 className="m-0 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
         Parameters
       </h4>
       <CodeBlock code={JSON.stringify(input ?? {}, null, 2)} language="json" />
@@ -185,13 +180,13 @@ export function ToolOutput({
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)} {...props}>
-      <h4 className="m-0 font-mono text-[11px] font-semibold uppercase tracking-wider text-brand-slate">
+      <h4 className="m-0 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
         {errorText ? "Error" : "Result"}
       </h4>
       {errorText ? (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
-          {errorText}
-        </div>
+        <Alert variant="error" className="px-3 py-2 text-xs">
+          <AlertDescription>{errorText}</AlertDescription>
+        </Alert>
       ) : (
         rendered
       )}
